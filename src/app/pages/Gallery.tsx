@@ -32,7 +32,9 @@ import {
   getVideos,
   Video,
   extractDriveFileId,
-  getDriveEmbedUrl
+  getDriveEmbedUrl,
+  DEFAULT_IMPACT_STATISTICS,
+  ImpactStatistics
 } from "../../lib/supabase";
 
 type Category = "all" | "community" | "education" | "healthcare" | "food" | "economic";
@@ -73,6 +75,7 @@ export default function Gallery() {
   const [videos, setVideos] = useState<Video[]>([]);
   const [videosLoading, setVideosLoading] = useState(true);
   const [selectedVideo, setSelectedVideo] = useState<Video | null>(null);
+  const [impactStats, setImpactStats] = useState<ImpactStatistics>(DEFAULT_IMPACT_STATISTICS);
 
   useEffect(() => {
     const fetchArchives = async () => {
@@ -107,6 +110,18 @@ export default function Gallery() {
       setVideosLoading(false);
     };
     fetchVideos();
+
+    const fetchStats = async () => {
+      try {
+        const { data } = await supabase
+          .from("site_settings")
+          .select("value")
+          .eq("key", "impact_statistics")
+          .maybeSingle();
+        if (data?.value) setImpactStats((prev) => ({ ...prev, ...data.value }));
+      } catch (_) {}
+    };
+    fetchStats();
   }, []);
 
   // Build static images in reverse order (most recent entries last in arrays → first visually)
@@ -192,8 +207,8 @@ export default function Gallery() {
   const stats = [
     { icon: Camera, label: "Photos", value: allImages.length + "+" },
     { icon: VideoIcon, label: "Videos", value: (videos.length || 5) + "+" },
-    { icon: Users, label: "Communities", value: "12+" },
-    { icon: Heart, label: "Lives Impacted", value: "13k+" },
+    { icon: Users, label: "Communities", value: `${impactStats.communitiesServed ?? 12}${impactStats.communitiesSuffix || "+"}` },
+    { icon: Heart, label: "Lives Impacted", value: impactStats.individualsServed ? `${Math.round(impactStats.individualsServed / 1000)}k+` : "13k+" },
   ];
 
   return (

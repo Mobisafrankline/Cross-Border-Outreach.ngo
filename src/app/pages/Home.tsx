@@ -5,7 +5,7 @@ import {
 import { Link } from "react-router";
 import { ImageWithFallback } from "../components/figma/ImageWithFallback";
 import NewsletterSignup from "../components/NewsletterSignup";
-import { supabase } from "../../lib/supabase";
+import { supabase, DEFAULT_IMPACT_STATISTICS, ImpactStatistics } from "../../lib/supabase";
 import { galleryImages, events } from "../../data/content";
 import { useTranslation } from "react-i18next";
 import heroImage from "../../assets/hero.jpeg";
@@ -131,6 +131,7 @@ export default function Home() {
   const [recentNews, setRecentNews] = useState<any[]>([]);
   const [showPopup, setShowPopup] = useState(false);
   const [popupConfig, setPopupConfig] = useState<any>(null);
+  const [impactStats, setImpactStats] = useState<ImpactStatistics>(DEFAULT_IMPACT_STATISTICS);
 
   // Scroll-reveal refs
   const programsReveal = useReveal<HTMLDivElement>();
@@ -214,6 +215,8 @@ export default function Home() {
           .eq("key", "popup_config")
           .maybeSingle();
         if (data?.value) setPopupConfig(data.value);
+        const { data: statsData } = await supabase.from("site_settings").select("value").eq("key", "impact_statistics").maybeSingle();
+        if (statsData?.value) setImpactStats((prev) => ({ ...prev, ...statsData.value }));
       } catch (_) {}
 
       const dismissed = sessionStorage.getItem('charity-popup-dismissed');
@@ -416,10 +419,10 @@ export default function Home() {
       <section className="bg-sky-600 py-2 md:py-4 border-y-4 border-sky-700" ref={statsRef}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 relative z-10">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-y-8 gap-x-4 md:gap-0 md:divide-x-2 md:divide-white/10">
-            <StatCard value={17555} suffix="+" label="Individuals Served" icon={<Users className="w-5 h-5" />} trigger={statsVisible} />
-            <StatCard value={150} suffix="+" label="Active Volunteers" icon={<HandHeart className="w-5 h-5" />} trigger={statsVisible} />
-            <StatCard value={5} label={t('stats.corePrograms')} icon={<CheckCircle2 className="w-5 h-5" />} trigger={statsVisible} />
-            <StatCard value={2} label={t('stats.countriesReached')} icon={<Globe2 className="w-5 h-5" />} trigger={statsVisible} />
+            <StatCard value={impactStats.individualsServed} suffix={impactStats.individualsSuffix || "+"} label={impactStats.individualsLabel || "Individuals Served"} icon={<Users className="w-5 h-5" />} trigger={statsVisible} />
+            <StatCard value={impactStats.activeVolunteers} suffix={impactStats.volunteersSuffix || "+"} label={impactStats.volunteersLabel || "Active Volunteers"} icon={<HandHeart className="w-5 h-5" />} trigger={statsVisible} />
+            <StatCard value={impactStats.corePrograms} suffix={impactStats.programsSuffix || ""} label={impactStats.programsLabel || t('stats.corePrograms')} icon={<CheckCircle2 className="w-5 h-5" />} trigger={statsVisible} />
+            <StatCard value={impactStats.countriesReached} suffix={impactStats.countriesSuffix || ""} label={impactStats.countriesLabel || t('stats.countriesReached')} icon={<Globe2 className="w-5 h-5" />} trigger={statsVisible} />
           </div>
         </div>
       </section>

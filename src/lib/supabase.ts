@@ -515,3 +515,82 @@ export const deleteVideo = async (videoId: string) => {
     .eq('id', videoId);
   return { error };
 };
+
+// ======================= Site Settings & Impact Statistics =======================
+
+export interface ImpactStatistics {
+  individualsServed: number;
+  individualsSuffix: string;
+  individualsLabel: string;
+  activeVolunteers: number;
+  volunteersSuffix: string;
+  volunteersLabel: string;
+  corePrograms: number;
+  programsSuffix: string;
+  programsLabel: string;
+  countriesReached: number;
+  countriesSuffix: string;
+  countriesLabel: string;
+  // Optional extra metrics
+  communitiesServed?: number;
+  communitiesSuffix?: string;
+  communitiesLabel?: string;
+  mealsDistributed?: number;
+  mealsSuffix?: string;
+  mealsLabel?: string;
+}
+
+export const DEFAULT_IMPACT_STATISTICS: ImpactStatistics = {
+  individualsServed: 17555,
+  individualsSuffix: "+",
+  individualsLabel: "Individuals Served",
+  activeVolunteers: 150,
+  volunteersSuffix: "+",
+  volunteersLabel: "Active Volunteers",
+  corePrograms: 5,
+  programsSuffix: "",
+  programsLabel: "Core Programs",
+  countriesReached: 2,
+  countriesSuffix: "",
+  countriesLabel: "Countries Reached",
+  communitiesServed: 12,
+  communitiesSuffix: "+",
+  communitiesLabel: "Communities Impacted",
+  mealsDistributed: 50000,
+  mealsSuffix: "+",
+  mealsLabel: "Meals Distributed",
+};
+
+export const getImpactStatistics = async (): Promise<{ data: ImpactStatistics; error: any }> => {
+  try {
+    const { data, error } = await supabase
+      .from('site_settings')
+      .select('value')
+      .eq('key', 'impact_statistics')
+      .maybeSingle();
+
+    if (error) {
+      return { data: DEFAULT_IMPACT_STATISTICS, error };
+    }
+
+    if (data?.value) {
+      return { data: { ...DEFAULT_IMPACT_STATISTICS, ...data.value }, error: null };
+    }
+
+    return { data: DEFAULT_IMPACT_STATISTICS, error: null };
+  } catch (err) {
+    return { data: DEFAULT_IMPACT_STATISTICS, error: err };
+  }
+};
+
+export const updateImpactStatistics = async (stats: ImpactStatistics) => {
+  const { data, error } = await supabase
+    .from('site_settings')
+    .upsert({
+      key: 'impact_statistics',
+      value: stats,
+      updated_at: new Date().toISOString()
+    }, { onConflict: 'key' })
+    .select();
+  return { data, error };
+};
