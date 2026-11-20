@@ -17,11 +17,23 @@ import {
   Globe,
   ImageIcon,
   Loader2,
-  Folder
+  Folder,
+  Video as VideoIcon,
+  Play,
+  Film,
+  ExternalLink
 } from "lucide-react";
 import { ImageWithFallback } from "../components/figma/ImageWithFallback";
 import { assets } from "../../data/content";
-import { supabase, getEventArchives, EventArchive } from "../../lib/supabase";
+import {
+  supabase,
+  getEventArchives,
+  EventArchive,
+  getVideos,
+  Video,
+  extractDriveFileId,
+  getDriveEmbedUrl
+} from "../../lib/supabase";
 
 type Category = "all" | "community" | "education" | "healthcare" | "food" | "economic";
 type ViewMode = "grid" | "masonry";
@@ -51,11 +63,16 @@ export default function Gallery() {
   const [searchQuery, setSearchQuery] = useState("");
   const [isFilterOpen, setIsFilterOpen] = useState(false);
   const [copied, setCopied] = useState(false);
-  
+
   const [dbImages, setDbImages] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [eventArchives, setEventArchives] = useState<EventArchive[]>([]);
   const [archivesLoading, setArchivesLoading] = useState(true);
+
+  // --- Google Drive Videos ---
+  const [videos, setVideos] = useState<Video[]>([]);
+  const [videosLoading, setVideosLoading] = useState(true);
+  const [selectedVideo, setSelectedVideo] = useState<Video | null>(null);
 
   useEffect(() => {
     const fetchArchives = async () => {
@@ -71,15 +88,25 @@ export default function Gallery() {
     const fetchImages = async () => {
       setLoading(true);
       const { data, error } = await supabase
-        .from('gallery_images')
-        .select('*')
-        .order('created_at', { ascending: false });
+        .from("gallery_images")
+        .select("*")
+        .order("created_at", { ascending: false });
       if (!error && data) {
         setDbImages(data);
       }
       setLoading(false);
     };
     fetchImages();
+
+    const fetchVideos = async () => {
+      setVideosLoading(true);
+      const { data, error } = await getVideos();
+      if (!error && data) {
+        setVideos(data);
+      }
+      setVideosLoading(false);
+    };
+    fetchVideos();
   }, []);
 
   // Build static images in reverse order (most recent entries last in arrays → first visually)
@@ -138,14 +165,17 @@ export default function Gallery() {
   // Keyboard navigation
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
-      if (selectedImage === null) return;
+      if (selectedImage === null && selectedVideo === null) return;
       if (e.key === "ArrowRight") goNext();
       if (e.key === "ArrowLeft") goPrev();
-      if (e.key === "Escape") closeLightbox();
+      if (e.key === "Escape") {
+        closeLightbox();
+        setSelectedVideo(null);
+      }
     };
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
-  }, [selectedImage, goNext, goPrev]);
+  }, [selectedImage, selectedVideo, goNext, goPrev]);
 
   const handleShare = async () => {
     try {
@@ -161,9 +191,9 @@ export default function Gallery() {
 
   const stats = [
     { icon: Camera, label: "Photos", value: allImages.length + "+" },
+    { icon: VideoIcon, label: "Videos", value: (videos.length || 5) + "+" },
     { icon: Users, label: "Communities", value: "12+" },
     { icon: Heart, label: "Lives Impacted", value: "13k+" },
-    { icon: Globe, label: "Regions", value: "2+" },
   ];
 
   return (
@@ -206,7 +236,7 @@ export default function Gallery() {
               Our Gallery
             </h1>
             <p className="text-lg md:text-xl max-w-2xl mx-auto leading-relaxed text-blue-100 font-source-serif">
-              Explore powerful imagery capturing hope, transformation, and community impact across borders.
+              Explore powerful imagery and video stories capturing hope, transformation, and community impact across borders.
             </p>
           </motion.div>
 
@@ -541,7 +571,186 @@ export default function Gallery() {
         )}
       </AnimatePresence>
 
-      {/* ── Google Drive Archive Section ────────────────────────────── */}
+      {/* ── Impact Video Stories (Google Drive Hosted) ─────────────── */}
+      <section className="py-16 px-6 bg-white border-t border-slate-200">
+        <div className="max-w-6xl mx-auto">
+          <div className="text-center mb-12">
+            <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider mb-4 bg-amber-50 text-[#F5B800] border border-amber-200 shadow-sm">
+              <VideoIcon className="w-3.5 h-3.5" />
+              Impact in Motion
+            </span>
+            <h3 className="text-3xl md:text-4xl font-bold text-navy-900 mb-4 font-playfair">
+              Video Stories & Field Highlights
+            </h3>
+            <p className="text-lg text-slate-600 max-w-2xl mx-auto font-source-serif">
+              Watch real moments captured on the ground, witnessing the tangible difference your support brings to families and communities.
+            </p>
+          </div>
+
+          {videosLoading ? (
+            <div className="flex justify-center items-center py-12">
+              <Loader2 className="w-10 h-10 text-[#F5B800] animate-spin" />
+            </div>
+          ) : videos.length > 0 ? (
+            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {videos.map((video) => {
+                const fileId = video.drive_file_id || extractDriveFileId(video.drive_url);
+                const embedUrl = fileId ? getDriveEmbedUrl(fileId) : null;
+
+                return (
+                  <div
+                    key={video.id}
+                    className="bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-md transition-all flex flex-col group"
+                  >
+                    {/* Video Player Box */}
+                    <div className="relative aspect-video bg-navy-950 overflow-hidden">
+                      {embedUrl ? (
+                        <iframe
+                          src={embedUrl}
+                          title={video.title}
+                          className="w-full h-full border-0 pointer-events-none"
+                          allow="autoplay"
+                        />
+                      ) : (
+                        <div className="flex flex-col items-center justify-center text-slate-400 h-full">
+                          <Film className="w-12 h-12 mb-2 opacity-40" />
+                          <span className="text-xs">Google Drive Video</span>
+                        </div>
+                      )}
+
+                      {/* Play Button Overlay */}
+                      <button
+                        onClick={() => setSelectedVideo(video)}
+                        className="absolute inset-0 bg-navy-900/40 hover:bg-navy-900/20 backdrop-blur-[1px] flex items-center justify-center transition-all"
+                        aria-label={`Play ${video.title}`}
+                      >
+                        <div className="w-14 h-14 rounded-full bg-[#F5B800] text-navy-900 flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
+                          <Play className="w-6 h-6 fill-current ml-0.5" />
+                        </div>
+                      </button>
+                    </div>
+
+                    <div className="p-6 flex flex-col flex-1">
+                      <div className="flex items-start justify-between gap-2 mb-2">
+                        <h4 className="font-bold text-navy-900 text-lg line-clamp-1 font-playfair">
+                          {video.title}
+                        </h4>
+                        <span className="px-2.5 py-0.5 bg-amber-50 text-[#F5B800] border border-amber-200 text-xs rounded-full font-bold capitalize shrink-0">
+                          {video.category}
+                        </span>
+                      </div>
+
+                      {video.description && (
+                        <p className="text-sm text-slate-600 line-clamp-2 mb-6 flex-1">
+                          {video.description}
+                        </p>
+                      )}
+
+                      <div className="mt-auto pt-4 border-t border-slate-100 flex items-center gap-2">
+                        <button
+                          onClick={() => setSelectedVideo(video)}
+                          className="flex-1 py-2.5 px-4 bg-[#F5B800] hover:bg-[#032B45] text-white rounded-xl font-bold text-sm transition-colors flex items-center justify-center gap-2 shadow-sm"
+                        >
+                          <Play className="w-4 h-4 fill-current" />
+                          Watch Video
+                        </button>
+                        <a
+                          href={video.drive_url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="p-2.5 text-slate-500 hover:text-navy-900 bg-slate-50 hover:bg-slate-100 rounded-xl transition-colors border border-slate-200"
+                          title="Open on Google Drive"
+                        >
+                          <ExternalLink className="w-4 h-4" />
+                        </a>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="text-center py-12 bg-sky-50 rounded-3xl border border-slate-200 max-w-xl mx-auto p-8">
+              <VideoIcon className="w-12 h-12 text-slate-300 mx-auto mb-3" />
+              <h4 className="text-lg font-bold text-navy-900 mb-1">Field Videos Coming Soon</h4>
+              <p className="text-sm text-slate-500">
+                Our outreach teams in the USA and East Africa frequently document missions. Check back soon for video updates!
+              </p>
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* ── Public Video Modal Player ── */}
+      <AnimatePresence>
+        {selectedVideo && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/85 backdrop-blur-md"
+            onClick={() => setSelectedVideo(null)}
+          >
+            <motion.div
+              initial={{ scale: 0.95, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.95, opacity: 0 }}
+              transition={{ type: "spring", stiffness: 300, damping: 25 }}
+              className="bg-navy-950 rounded-3xl max-w-4xl w-full overflow-hidden shadow-2xl border border-slate-800"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="p-4 sm:p-6 border-b border-slate-800 flex items-center justify-between text-white">
+                <div>
+                  <h3 className="text-xl font-bold font-playfair">{selectedVideo.title}</h3>
+                  <span className="text-xs text-amber-400 capitalize font-medium">{selectedVideo.category}</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <a
+                    href={selectedVideo.drive_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="p-2 text-slate-400 hover:text-white hover:bg-slate-800 rounded-lg transition-colors"
+                    title="Open in Google Drive"
+                  >
+                    <ExternalLink className="w-5 h-5" />
+                  </a>
+                  <button
+                    onClick={() => setSelectedVideo(null)}
+                    className="p-2 text-slate-400 hover:text-white hover:bg-slate-800 rounded-lg transition-colors"
+                  >
+                    <X className="w-6 h-6" />
+                  </button>
+                </div>
+              </div>
+
+              <div className="aspect-video w-full bg-black">
+                {selectedVideo.drive_file_id || extractDriveFileId(selectedVideo.drive_url) ? (
+                  <iframe
+                    src={getDriveEmbedUrl(
+                      selectedVideo.drive_file_id || extractDriveFileId(selectedVideo.drive_url)!
+                    )}
+                    title={selectedVideo.title}
+                    className="w-full h-full border-0"
+                    allow="autoplay; fullscreen"
+                    allowFullScreen
+                  />
+                ) : (
+                  <div className="flex items-center justify-center h-full text-slate-400">
+                    Video cannot be embedded.
+                  </div>
+                )}
+              </div>
+
+              {selectedVideo.description && (
+                <div className="p-5 bg-navy-900 border-t border-slate-800 text-slate-300 text-sm">
+                  {selectedVideo.description}
+                </div>
+              )}
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       {/* ── Google Drive Archive Section ────────────────────────────── */}
       <section className="py-16 px-6 bg-sky-50 border-t border-slate-200">
         <div className="max-w-6xl mx-auto">
@@ -618,7 +827,7 @@ export default function Gallery() {
             </div>
             <h2 className="text-3xl md:text-4xl font-bold text-navy-900 mb-4 tracking-tight font-playfair">Be Part of Our Story</h2>
             <p className="text-lg text-slate-600 mb-8 max-w-2xl mx-auto font-source-serif">
-              Every photo represents a life touched, a community strengthened, and a future brightened. Join our mission and help us create more stories worth telling.
+              Every photo and video represents a life touched, a community strengthened, and a future brightened. Join our mission and help us create more stories worth telling.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <a

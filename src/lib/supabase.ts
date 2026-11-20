@@ -451,3 +451,67 @@ export const updateApplicationStatus = async (id: string, status: string) => {
     .eq('id', id);
   return { error };
 };
+
+// ======================= Videos =======================
+
+export interface Video {
+  id: string;
+  title: string;
+  description?: string;
+  drive_url: string;
+  drive_file_id?: string;
+  category: string;
+  uploaded_by?: string;
+  created_at?: string;
+}
+
+/**
+ * Extracts the Google Drive file ID from any Drive share/view/embed URL.
+ * Supports:
+ *  - https://drive.google.com/file/d/{ID}/view
+ *  - https://drive.google.com/file/d/{ID}/edit
+ *  - https://drive.google.com/open?id={ID}
+ *  - https://docs.google.com/.../d/{ID}/...
+ */
+export const extractDriveFileId = (url: string): string | null => {
+  const slashMatch = url.match(/\/d\/([a-zA-Z0-9_-]{20,})/);
+  if (slashMatch) return slashMatch[1];
+  const paramMatch = url.match(/[?&]id=([a-zA-Z0-9_-]{20,})/);
+  if (paramMatch) return paramMatch[1];
+  return null;
+};
+
+/** Returns the embeddable iframe src for a Drive video file. */
+export const getDriveEmbedUrl = (fileId: string) =>
+  `https://drive.google.com/file/d/${fileId}/preview`;
+
+/** Returns a thumbnail URL for a Drive file. */
+export const getDriveThumbnailUrl = (fileId: string) =>
+  `https://drive.google.com/thumbnail?id=${fileId}&sz=w640`;
+
+export const getVideos = async (category?: string) => {
+  let query = supabase
+    .from('videos')
+    .select('*')
+    .order('created_at', { ascending: false });
+  if (category && category !== 'all') query = query.eq('category', category);
+  const { data, error } = await query;
+  return { data, error };
+};
+
+export const createVideo = async (video: Omit<Video, 'id' | 'created_at'>) => {
+  const { data, error } = await supabase
+    .from('videos')
+    .insert(video)
+    .select()
+    .single();
+  return { data, error };
+};
+
+export const deleteVideo = async (videoId: string) => {
+  const { error } = await supabase
+    .from('videos')
+    .delete()
+    .eq('id', videoId);
+  return { error };
+};
