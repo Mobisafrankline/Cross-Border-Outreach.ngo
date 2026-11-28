@@ -1,4 +1,4 @@
-import { useState, FormEvent } from "react";
+import { useState, useEffect, FormEvent } from "react";
 import {
   useStripe,
   useElements,
@@ -22,6 +22,7 @@ import { supabase } from "../../lib/supabase";
 
 interface PaymentFormProps {
   amount: number;
+  defaultProgram?: string;
   onSuccess?: () => void;
   onError?: (error: string) => void;
   prefillData?: {
@@ -34,6 +35,7 @@ interface PaymentFormProps {
 
 export default function PaymentForm({
   amount,
+  defaultProgram = "General donation",
   donationType,
   onSuccess,
   onError,
@@ -51,14 +53,21 @@ export default function PaymentForm({
     state: "",
     zip: "",
     country: "US",
-    program: "General donation"
+    program: defaultProgram
   });
+
+  useEffect(() => {
+    setFormData((prev) => ({
+      ...prev,
+      program: defaultProgram || "General donation"
+    }));
+  }, [defaultProgram]);
 
   const [isProcessing, setIsProcessing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
 
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     setFormData({
       ...formData,
       [e.target.name]: e.target.value
@@ -146,18 +155,18 @@ export default function PaymentForm({
 
   if (success) {
     return (
-      <div className="bg-sky-50 border-2 border-sky-100 rounded-3xl p-10 text-center shadow-lg relative overflow-hidden">
-        <div className="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-sky-400 to-sky-600" />
-        <div className="w-20 h-20 bg-white shadow-md border-4 border-sky-100 text-sky-500 rounded-full flex items-center justify-center mx-auto mb-6">
+      <div className="bg-[#f0fdf4] border-2 border-[#15803d] rounded-3xl p-10 text-center shadow-md relative overflow-hidden">
+        <div className="absolute top-0 left-0 w-full h-2 bg-[#14532d]" />
+        <div className="w-20 h-20 bg-white border-4 border-[#15803d] text-[#15803d] rounded-full flex items-center justify-center mx-auto mb-6">
           <CheckCircle2 className="w-10 h-10" />
         </div>
-        <h3 className="text-3xl font-extrabold text-navy-900 mb-3 tracking-tight">Payment Successful</h3>
-        <p className="text-lg text-sky-800 font-medium mb-6">
+        <h3 className="text-3xl font-extrabold text-[#14532d] mb-3 tracking-tight">Payment Successful</h3>
+        <p className="text-lg text-[#166534] font-medium mb-6">
           Your {donationType === 'recurring' ? 'monthly' : ''} donation of ${amount} has been securely processed.
         </p>
-        <div className="bg-white rounded-xl p-4 inline-flex items-center gap-3 border border-sky-100 shadow-sm">
-          <Mail className="w-5 h-5 text-sky-500" />
-          <span className="text-slate-600 font-medium text-sm">Receipt sent to <b className="text-navy-800">{formData.email}</b></span>
+        <div className="bg-white rounded-xl p-4 inline-flex items-center gap-3 border border-[#15803d]">
+          <Mail className="w-5 h-5 text-[#b91c1c]" />
+          <span className="text-slate-700 font-medium text-sm">Receipt sent to <b className="text-[#14532d]">{formData.email}</b></span>
         </div>
       </div>
     );
@@ -237,11 +246,16 @@ export default function PaymentForm({
               <select
                 name="program"
                 value={formData.program}
-                onChange={handleInputChange as any}
+                onChange={handleInputChange}
                 className={`${inputClasses} appearance-none cursor-pointer pl-4`}
                 required
               >
                 <option value="General donation">General donation</option>
+                <option value="Christmas Family Feast">Christmas Family Feast</option>
+                <option value="Winter Warmth & Care Pack">Winter Warmth &amp; Care Pack</option>
+                <option value="Child's Christmas Joy Kit">Child&rsquo;s Christmas Joy Kit</option>
+                <option value="Village Christmas Celebration">Village Christmas Celebration</option>
+                <option value="Christmas Joy Outreach">Christmas Joy Outreach</option>
                 <option value="Food Support Program">Food Support Program</option>
                 <option value="Education Support">Education Support</option>
                 <option value="Healthcare Outreach">Healthcare Outreach</option>
@@ -343,7 +357,7 @@ export default function PaymentForm({
         <button
           type="submit"
           disabled={isProcessing || !stripe}
-          className="w-full py-3.5 px-4 bg-[#F5B800] hover:bg-[#032B45] text-white rounded-lg font-semibold text-base transition-colors flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed shadow-sm"
+          className="w-full py-3.5 px-4 bg-[#b91c1c] hover:bg-[#991b1b] text-white rounded-lg font-bold text-base transition-colors flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed"
         >
           {isProcessing ? (
             <>
