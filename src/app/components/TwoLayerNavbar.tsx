@@ -9,6 +9,7 @@ import {
   Users,
   Handshake,
   Gift,
+  TreePine,
   BookOpen,
   Award,
   FileText,
@@ -192,6 +193,12 @@ export default function TwoLayerNavbar() {
           href: "/fundraise",
           icon: <Gift className="w-5 h-5" />,
           description: "Start your own fundraising campaign"
+        },
+        {
+          label: "Christmas Hope · Holidays",
+          href: "/holidays",
+          icon: <TreePine className="w-5 h-5 text-red-700" />,
+          description: "Christmas gifts, wishes & custom e-cards"
         }
       ]
     },
@@ -317,6 +324,14 @@ export default function TwoLayerNavbar() {
 
             {/* Utility links + actions (right side) */}
             <div className="flex items-center gap-2 sm:gap-3">
+              <Link
+                to="/holidays"
+                className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#b91c1c] hover:bg-[#991b1b] text-white text-xs font-extrabold uppercase tracking-wider transition-colors border border-[#14532d]"
+              >
+                <TreePine className="w-3.5 h-3.5 text-[#FFD13B] shrink-0" />
+                <span>Holidays</span>
+              </Link>
+
               {utilityLinks.map((link) => (
                 <Link
                   key={link.href}
@@ -624,6 +639,15 @@ export default function TwoLayerNavbar() {
                   className={`block py-3 font-bold border-b border-gray-100 ${location.pathname === '/reports' ? 'text-[#032B45]' : 'text-navy-800'}`}
                 >
                   Reports
+                </Link>
+
+                <Link
+                  to="/holidays"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className={`flex items-center gap-2 py-3 font-bold border-b border-gray-100 ${location.pathname === '/holidays' ? 'text-[#991b1b]' : 'text-[#14532d]'}`}
+                >
+                  <TreePine className="w-4 h-4 text-[#b91c1c]" />
+                  Christmas Hope · Holidays
                 </Link>
 
                 <Link

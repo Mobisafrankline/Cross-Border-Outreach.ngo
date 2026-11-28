@@ -5,6 +5,8 @@ import {
 import { Link } from "react-router";
 import { ImageWithFallback } from "../components/figma/ImageWithFallback";
 import NewsletterSignup from "../components/NewsletterSignup";
+import HolidayShowcase from "../components/HolidayShowcase";
+import ChristmasPopup from "../components/ChristmasPopup";
 import { supabase, DEFAULT_IMPACT_STATISTICS, ImpactStatistics } from "../../lib/supabase";
 import { galleryImages, events } from "../../data/content";
 import { useTranslation } from "react-i18next";
@@ -131,6 +133,7 @@ export default function Home() {
   const [recentNews, setRecentNews] = useState<any[]>([]);
   const [showPopup, setShowPopup] = useState(false);
   const [popupConfig, setPopupConfig] = useState<any>(null);
+  const [holidayPopupEnabled, setHolidayPopupEnabled] = useState(true);
   const [impactStats, setImpactStats] = useState<ImpactStatistics>(DEFAULT_IMPACT_STATISTICS);
 
   // Scroll-reveal refs
@@ -215,6 +218,10 @@ export default function Home() {
           .eq("key", "popup_config")
           .maybeSingle();
         if (data?.value) setPopupConfig(data.value);
+        const { data: holidayData } = await supabase.from("site_settings").select("value").eq("key", "holiday_config").maybeSingle();
+        if (holidayData?.value && typeof holidayData.value.enabled === "boolean") {
+          setHolidayPopupEnabled(holidayData.value.enabled);
+        }
         const { data: statsData } = await supabase.from("site_settings").select("value").eq("key", "impact_statistics").maybeSingle();
         if (statsData?.value) setImpactStats((prev) => ({ ...prev, ...statsData.value }));
       } catch (_) {}
@@ -270,8 +277,14 @@ export default function Home() {
   return (
     <div className="min-h-screen">
 
+      {/* ── SINGLE SEASONAL OR EMERGING CAUSES FLOATING POPUP ── */}
+
+
       {/* ── EMERGING CHARITIES FLOATING POPUP ── */}
       {showPopup && (() => {
+        if (holidayPopupEnabled) {
+          return <ChristmasPopup onDismiss={handleDismissPopup} />;
+        }
         const cfg = popupConfig;
         const enabled = cfg ? cfg.enabled !== false : true;
         if (!enabled) return null;
@@ -426,6 +439,9 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      {/* ── HAPPY HOLIDAYS SHOWCASE ── */}
+      <HolidayShowcase />
 
       {/* ── GALLERY CAROUSEL ── */}
       <section className="home-carousel-section">

@@ -17,7 +17,8 @@ import {
   Award
 } from "lucide-react";
 import { ImageWithFallback } from "../components/figma/ImageWithFallback";
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
+import { useSearchParams } from "react-router";
 import { motion, AnimatePresence } from "motion/react";
 import { Elements } from "@stripe/react-stripe-js";
 import { getStripe, isStripeConfigured } from "../../lib/stripe";
@@ -26,12 +27,30 @@ import PaymentForm from "../components/PaymentForm";
 type PaymentMethod = "card" | "bank" | "crypto" | "other";
 
 export default function Donate() {
+  const [searchParams] = useSearchParams();
   const [donationType, setDonationType] = useState<"one-time" | "monthly">("one-time");
   const [selectedAmount, setSelectedAmount] = useState<number | null>(50);
   const [customAmount, setCustomAmount] = useState("");
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("card");
 
   const predefinedAmounts = [25, 50, 100, 250, 500, 1000];
+  const holidayGift = searchParams.get("gift");
+
+  useEffect(() => {
+    const amountParam = searchParams.get("amount");
+    if (amountParam) {
+      const parsed = Number(amountParam);
+      if (!isNaN(parsed) && parsed > 0) {
+        if (predefinedAmounts.includes(parsed)) {
+          setSelectedAmount(parsed);
+          setCustomAmount("");
+        } else {
+          setSelectedAmount(null);
+          setCustomAmount(String(parsed));
+        }
+      }
+    }
+  }, [searchParams]);
   const currentAmount = selectedAmount !== null ? selectedAmount : (Number(customAmount) || 0);
   
   const dynamicImpact = useMemo(() => {
@@ -262,7 +281,19 @@ export default function Donate() {
             >
               {/* Subtle top accent */}
               <div className="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-[#F5B800] to-[#FFD13B]" />
-              
+
+              {holidayGift && (
+                <div className="mb-6 flex items-center gap-3 px-4 py-3 rounded-2xl bg-amber-50 border border-[#F5B800]/40 text-navy-900">
+                  <Gift className="w-5 h-5 text-[#D6A100] shrink-0" />
+                  <div className="text-xs sm:text-sm leading-snug">
+                    <span className="font-extrabold uppercase tracking-wider text-[10px] text-[#D6A100] block">
+                      Holiday Gift Dedication
+                    </span>
+                    <span className="font-bold">{holidayGift}</span>
+                  </div>
+                </div>
+              )}
+
               <h2 className="text-3xl font-black text-navy-900 mb-8 flex items-center gap-3 font-playfair">
                 <CreditCard className="w-8 h-8 text-[#F5B800]" />
                 Checkout

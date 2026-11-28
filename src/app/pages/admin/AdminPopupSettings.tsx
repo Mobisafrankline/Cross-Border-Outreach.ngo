@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
-import { Save, Eye, EyeOff, ToggleLeft, ToggleRight, Loader2, CheckCircle2, AlertCircle, MessageSquare, Trash2, Plus } from "lucide-react";
+import { Save, Eye, EyeOff, ToggleLeft, ToggleRight, Loader2, CheckCircle2, AlertCircle, MessageSquare, Trash2, Plus, Gift } from "lucide-react";
 import { supabase } from "../../../lib/supabase";
+import { DEFAULT_HOLIDAY_CONFIG, HolidayConfig } from "../../../data/holiday";
 
 interface PopupCause {
   emoji: string;
@@ -55,7 +56,9 @@ const COLOR_OPTIONS = [
 ];
 
 export default function AdminPopupSettings() {
+  const [activeTab, setActiveTab] = useState<"popup" | "holiday">("popup");
   const [config, setConfig]     = useState<PopupConfig>(DEFAULT_CONFIG);
+  const [holidayConfig, setHolidayConfig] = useState<HolidayConfig>(DEFAULT_HOLIDAY_CONFIG);
   const [loading, setLoading]   = useState(true);
   const [saving, setSaving]     = useState(false);
   const [saved, setSaved]       = useState(false);
@@ -67,14 +70,16 @@ export default function AdminPopupSettings() {
     const load = async () => {
       setLoading(true);
       try {
-        const { data, error } = await supabase
-          .from("site_settings")
-          .select("*")
-          .eq("key", "popup_config")
-          .maybeSingle();
+        const [{ data: popupData }, { data: holidayData }] = await Promise.all([
+          supabase.from("site_settings").select("*").eq("key", "popup_config").maybeSingle(),
+          supabase.from("site_settings").select("*").eq("key", "holiday_config").maybeSingle(),
+        ]);
 
-        if (data?.value) {
-          setConfig({ ...DEFAULT_CONFIG, ...data.value });
+        if (popupData?.value) {
+          setConfig({ ...DEFAULT_CONFIG, ...popupData.value });
+        }
+        if (holidayData?.value) {
+          setHolidayConfig({ ...DEFAULT_HOLIDAY_CONFIG, ...holidayData.value });
         }
       } catch (_) {
         // table might not exist yet — use defaults
@@ -90,9 +95,11 @@ export default function AdminPopupSettings() {
     setSaving(true);
     setError(null);
     try {
+      const key = activeTab === "popup" ? "popup_config" : "holiday_config";
+      const value = activeTab === "popup" ? config : holidayConfig;
       const { error } = await supabase
         .from("site_settings")
-        .upsert({ key: "popup_config", value: config }, { onConflict: "key" });
+        .upsert({ key, value }, { onConflict: "key" });
 
       if (error) throw error;
       setSaved(true);
@@ -136,22 +143,34 @@ export default function AdminPopupSettings() {
     <div className="max-w-3xl mx-auto px-4 py-8">
 
       {/* Header */}
-      <div className="flex items-center justify-between mb-8 flex-wrap gap-4">
+      <div className="flex items-center justify-between mb-6 flex-wrap gap-4">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <MessageSquare className="w-5 h-5 text-sky-600" />
-            <h1 className="text-2xl font-extrabold text-slate-900">Floating Popup Message</h1>
+            {activeTab === "popup" ? (
+              <MessageSquare className="w-5 h-5 text-sky-600" />
+            ) : (
+              <Gift className="w-5 h-5 text-[#F5B800]" />
+            )}
+            <h1 className="text-2xl font-extrabold text-slate-900">
+              {activeTab === "popup" ? "Floating Popup Message" : "Happy Holidays Campaign"}
+            </h1>
           </div>
-          <p className="text-slate-500 text-sm">Control what the floating call-to-action shows on the homepage.</p>
+          <p className="text-slate-500 text-sm">
+            {activeTab === "popup"
+              ? "Control what the floating call-to-action shows on the homepage."
+              : "Configure the seasonal Happy Holidays showcase and countdown on the website."}
+          </p>
         </div>
         <div className="flex items-center gap-3">
-          <button
-            onClick={() => setPreview(v => !v)}
-            className="flex items-center gap-1.5 px-4 py-2 border border-slate-200 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-50 transition-colors"
-          >
-            {preview ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-            {preview ? "Hide Preview" : "Preview"}
-          </button>
+          {activeTab === "popup" && (
+            <button
+              onClick={() => setPreview(v => !v)}
+              className="flex items-center gap-1.5 px-4 py-2 border border-slate-200 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-50 transition-colors"
+            >
+              {preview ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+              {preview ? "Hide Preview" : "Preview"}
+            </button>
+          )}
           <button
             onClick={handleSave}
             disabled={saving}
@@ -161,6 +180,28 @@ export default function AdminPopupSettings() {
             {saving ? "Saving…" : "Save Changes"}
           </button>
         </div>
+      </div>
+
+      {/* Mode Tabs */}
+      <div className="flex gap-2 mb-6 bg-slate-100 p-1 rounded-xl w-fit">
+        <button
+          type="button"
+          onClick={() => setActiveTab("popup")}
+          className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-bold transition-all ${
+            activeTab === "popup" ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-700"
+          }`}
+        >
+          <MessageSquare className="w-4 h-4" /> Floating Popup
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveTab("holiday")}
+          className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-bold transition-all ${
+            activeTab === "holiday" ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-700"
+          }`}
+        >
+          <Gift className="w-4 h-4 text-[#F5B800]" /> Holiday Campaign
+        </button>
       </div>
 
       {/* Feedback */}
@@ -184,7 +225,9 @@ export default function AdminPopupSettings() {
       )}
 
       {/* Live Preview */}
-      {preview && (
+      {activeTab === "popup" && (
+        <>
+          {preview && (
         <div className="mb-8 relative">
           <div className="text-xs font-bold uppercase tracking-widest text-slate-400 mb-3">Preview</div>
           <div className="w-80 bg-white rounded-3xl shadow-2xl border border-slate-100 overflow-hidden mx-auto">
@@ -378,6 +421,95 @@ export default function AdminPopupSettings() {
           {saving ? "Saving…" : "Save Changes"}
         </button>
       </div>
+        </>
+      )}
+
+      {/* ── Holiday Campaign Editor ── */}
+      {activeTab === "holiday" && (
+        <div className="space-y-6">
+          <div className="bg-white rounded-2xl border border-slate-200 p-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <div className="font-bold text-slate-900 mb-0.5">Show Holiday Showcase on Homepage</div>
+                <div className="text-slate-500 text-sm">Enable or hide the festive Season of Hope section on the homepage.</div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setHolidayConfig(p => ({ ...p, enabled: !p.enabled }))}
+                className="transition-colors"
+              >
+                {holidayConfig.enabled
+                  ? <ToggleRight className="w-10 h-10 text-sky-600" />
+                  : <ToggleLeft className="w-10 h-10 text-slate-300" />}
+              </button>
+            </div>
+          </div>
+
+          <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-4">
+            <div className="font-bold text-slate-900 border-b border-slate-100 pb-3">Holiday Messaging &amp; Countdown</div>
+            <div>
+              <label className="block text-xs font-bold text-slate-500 uppercase tracking-widest mb-1">Seasonal Badge</label>
+              <input
+                type="text"
+                value={holidayConfig.badge}
+                onChange={e => setHolidayConfig(p => ({ ...p, badge: e.target.value }))}
+                className="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-sky-400"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-bold text-slate-500 uppercase tracking-widest mb-1">Heading</label>
+              <input
+                type="text"
+                value={holidayConfig.heading}
+                onChange={e => setHolidayConfig(p => ({ ...p, heading: e.target.value }))}
+                className="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-sky-400"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-bold text-slate-500 uppercase tracking-widest mb-1">Subheading</label>
+              <textarea
+                rows={3}
+                value={holidayConfig.subheading}
+                onChange={e => setHolidayConfig(p => ({ ...p, subheading: e.target.value }))}
+                className="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-sky-400 resize-none"
+              />
+            </div>
+            <div className="grid sm:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-xs font-bold text-slate-500 uppercase tracking-widest mb-1">Countdown Label</label>
+                <input
+                  type="text"
+                  value={holidayConfig.countdownLabel}
+                  onChange={e => setHolidayConfig(p => ({ ...p, countdownLabel: e.target.value }))}
+                  className="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-sky-400"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-bold text-slate-500 uppercase tracking-widest mb-1">Countdown Target (ISO)</label>
+                <input
+                  type="text"
+                  value={holidayConfig.targetDate}
+                  onChange={e => setHolidayConfig(p => ({ ...p, targetDate: e.target.value }))}
+                  className="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm font-mono focus:outline-none focus:border-sky-400"
+                  placeholder="2026-12-31T23:59:59"
+                />
+              </div>
+            </div>
+          </div>
+
+          <div className="flex justify-end">
+            <button
+              type="button"
+              onClick={handleSave}
+              disabled={saving}
+              className="flex items-center gap-2 px-6 py-3 bg-sky-600 text-white rounded-xl font-bold hover:bg-sky-700 transition-colors disabled:opacity-60"
+            >
+              {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
+              {saving ? "Saving…" : "Save Holiday Settings"}
+            </button>
+          </div>
+        </div>
+      )}
 
     </div>
   );

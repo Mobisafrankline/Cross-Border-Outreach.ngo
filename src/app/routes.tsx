@@ -31,6 +31,7 @@ import AuthPortal from "./pages/AuthPortal";
 import InitiativeDetail from "./pages/InitiativeDetail";
 import OutreachUSA from "./pages/OutreachUSA";
 import OutreachEastAfrica from "./pages/OutreachEastAfrica";
+import Holidays from "./pages/Holidays";
 
 // Admin Pages
 import AdminLayout from "./components/portal/AdminLayout";
@@ -87,6 +88,7 @@ export const router = createBrowserRouter([
       { path: "contact", Component: Contact },
       { path: "publications", Component: Publications },
       { path: "login", Component: AuthPortal },
+      { path: "holidays", Component: Holidays },
       { path: "outreach/usa", Component: OutreachUSA },
       { path: "outreach/east-africa", Component: OutreachEastAfrica },
     ],
