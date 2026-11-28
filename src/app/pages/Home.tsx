@@ -6,7 +6,7 @@ import { Link } from "react-router";
 import { ImageWithFallback } from "../components/figma/ImageWithFallback";
 import NewsletterSignup from "../components/NewsletterSignup";
 import HolidayShowcase from "../components/HolidayShowcase";
-import ChristmasPopup from "../components/ChristmasPopup";
+import HolidayPopup from "../components/HolidayPopup";
 import { supabase, DEFAULT_IMPACT_STATISTICS, ImpactStatistics } from "../../lib/supabase";
 import { galleryImages, events } from "../../data/content";
 import { useTranslation } from "react-i18next";
@@ -283,7 +283,7 @@ export default function Home() {
       {/* ── EMERGING CHARITIES FLOATING POPUP ── */}
       {showPopup && (() => {
         if (holidayPopupEnabled) {
-          return <ChristmasPopup onDismiss={handleDismissPopup} />;
+          return <HolidayPopup onDismiss={handleDismissPopup} />;
         }
         const cfg = popupConfig;
         const enabled = cfg ? cfg.enabled !== false : true;

@@ -2,8 +2,8 @@ import {
   AlertCircle,
   ArrowRight,
   Award,
-  Bell,
   Bitcoin,
+  BookOpen,
   Building2,
   Calendar,
   Check,
@@ -18,8 +18,9 @@ import {
   Lock,
   Shield,
   Smartphone,
-  Snowflake,
-  TreePine,
+  Stethoscope,
+  TrendingUp,
+  Utensils,
   X,
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
@@ -28,18 +29,69 @@ import { AnimatePresence, motion } from "motion/react";
 import { Elements } from "@stripe/react-stripe-js";
 import { getStripe, isStripeConfigured } from "../../lib/stripe";
 import PaymentForm from "../components/PaymentForm";
-import SnowfallCanvas from "../components/SnowfallCanvas";
-import { CandyStripeBar, HollySprig } from "../components/ChristmasDecor";
 import { HOLIDAY_GIFT_PACKAGES } from "../../data/holiday";
 
-type PaymentMethod = "card" | "bank" | "crypto" | "other";
+type PaymentMethod = "card" | "bank" | "crypto";
 
-const GIFT_ICONS = {
-  gift: Gift,
-  snowflake: Snowflake,
-  tree: TreePine,
-  bell: Bell,
-};
+interface OutreachCause {
+  id: string;
+  title: string;
+  programValue: string;
+  tag: string;
+  summary: string;
+  icon: typeof Heart;
+}
+
+const OUTREACH_CAUSES: OutreachCause[] = [
+  {
+    id: "general",
+    title: "General Outreach Fund",
+    programValue: "General donation",
+    tag: "Greatest Need",
+    summary: "Directs urgent aid wherever families need food, shelter, or crisis relief most.",
+    icon: Heart,
+  },
+  {
+    id: "food",
+    title: "Food Support Program",
+    programValue: "Food Support Program",
+    tag: "Nutrition",
+    summary: "Provides nutritious meals and pantry baskets for vulnerable households.",
+    icon: Utensils,
+  },
+  {
+    id: "education",
+    title: "Education Support",
+    programValue: "Education Support",
+    tag: "Education",
+    summary: "Covers tuition, uniforms, storybooks, and school supplies for students.",
+    icon: BookOpen,
+  },
+  {
+    id: "healthcare",
+    title: "Healthcare Outreach",
+    programValue: "Healthcare Outreach",
+    tag: "Medical",
+    summary: "Funds mobile clinics, maternal care, and life-saving community medicines.",
+    icon: Stethoscope,
+  },
+  {
+    id: "economic",
+    title: "Economic Empowerment",
+    programValue: "Economic Empowerment",
+    tag: "Livelihoods",
+    summary: "Supports vocational skills training and sustainable family micro-enterprises.",
+    icon: TrendingUp,
+  },
+  {
+    id: "holidays",
+    title: "Happy Holidays Outreach",
+    programValue: "Happy Holidays Outreach",
+    tag: "Seasonal Option",
+    summary: "Optional festive meals, winter blankets, and gift packs for underserved kids.",
+    icon: Gift,
+  },
+];
 
 function formatGiftSlug(slug: string): string {
   return slug
@@ -52,76 +104,84 @@ function formatGiftSlug(slug: string): string {
 export default function Donate() {
   const [searchParams, setSearchParams] = useSearchParams();
   const [donationType, setDonationType] = useState<"one-time" | "monthly">("one-time");
-  const [selectedAmount, setSelectedAmount] = useState<number | null>(50);
-  const [customAmount, setCustomAmount] = useState("");
+  const [customAmount, setCustomAmount] = useState(() => searchParams.get("amount") || "50");
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("card");
+  const [selectedCauseId, setSelectedCauseId] = useState<string>("general");
   const [selectedGiftSlug, setSelectedGiftSlug] = useState<string | null>(() =>
     searchParams.get("gift")
   );
   const [copiedField, setCopiedField] = useState<string | null>(null);
 
-  const predefinedAmounts = [25, 50, 100, 250, 500, 1000];
-
   useEffect(() => {
     const amountParam = searchParams.get("amount");
     const giftParam = searchParams.get("gift");
+    const causeParam = searchParams.get("cause");
 
     setSelectedGiftSlug(giftParam);
+
+    if (giftParam) {
+      setSelectedCauseId("holidays");
+    } else if (causeParam && OUTREACH_CAUSES.some((c) => c.id === causeParam)) {
+      setSelectedCauseId(causeParam);
+    }
 
     if (amountParam) {
       const parsed = Number(amountParam);
       if (!isNaN(parsed) && parsed > 0) {
-        if (predefinedAmounts.includes(parsed)) {
-          setSelectedAmount(parsed);
-          setCustomAmount("");
-        } else {
-          setSelectedAmount(null);
-          setCustomAmount(String(parsed));
-        }
+        setCustomAmount(String(parsed));
       }
     }
   }, [searchParams]);
 
-  const activeGiftPackage = useMemo(
+  const activeCause = useMemo(
+    () => OUTREACH_CAUSES.find((c) => c.id === selectedCauseId) || OUTREACH_CAUSES[0],
+    [selectedCauseId]
+  );
+
+  const activeHolidayGift = useMemo(
     () => HOLIDAY_GIFT_PACKAGES.find((pkg) => pkg.id === selectedGiftSlug) || null,
     [selectedGiftSlug]
   );
 
-  const resolvedGiftTitle = useMemo(() => {
-    if (activeGiftPackage) return activeGiftPackage.title;
+  const dedicationTitle = useMemo(() => {
+    if (activeHolidayGift) return activeHolidayGift.title;
     if (selectedGiftSlug) return formatGiftSlug(selectedGiftSlug);
+    if (selectedCauseId !== "general") return activeCause.title;
     return null;
-  }, [activeGiftPackage, selectedGiftSlug]);
+  }, [activeHolidayGift, selectedGiftSlug, selectedCauseId, activeCause]);
 
-  const currentAmount = selectedAmount !== null ? selectedAmount : Number(customAmount) || 0;
+  const currentAmount = Math.max(0, Number(customAmount) || 0);
 
   const dynamicImpact = useMemo(() => {
-    if (activeGiftPackage) return activeGiftPackage.impact;
-    if (currentAmount < 25) return "Every dollar helps us provide warm Christmas meals and urgent shelter aid.";
-    if (currentAmount < 50) return "Provides a warm Christmas family meal basket and school supplies for young minds.";
-    if (currentAmount < 100) return "Delivers winter warmth blankets and full nutrition support for a family of four.";
-    if (currentAmount < 250) return "Sponsors wrapped children's Christmas gifts, school kits, and essential clinic care.";
-    if (currentAmount < 500) return "Hosts a community Christmas meal celebration and funds vocational training.";
-    if (currentAmount < 1000) return "Provides a family microloan alongside full holiday hunger relief.";
-    return "Funds transformative cross-border shelter, holiday meals, and lasting community programs.";
-  }, [activeGiftPackage, currentAmount]);
+    if (activeHolidayGift) return activeHolidayGift.impact;
+    if (selectedCauseId !== "general") return activeCause.summary;
+    if (currentAmount < 25) return "Every dollar helps provide urgent meals and critical shelter support.";
+    if (currentAmount < 50) return "Provides essential school supplies and nutritious meals for children.";
+    if (currentAmount < 100) return "Feeds a family of four facing crisis for an entire week.";
+    if (currentAmount < 250) return "Covers life-saving medical treatment for five patients.";
+    if (currentAmount < 500) return "Funds vocational training to break the cycle of poverty.";
+    if (currentAmount < 1000) return "Provides a family microloan to launch a sustainable business.";
+    return "Your generosity funds large-scale cross-border community programs.";
+  }, [activeHolidayGift, selectedCauseId, activeCause, currentAmount]);
 
-  const handleSelectGiftPackage = (pkgId: string, amount: number) => {
-    setSelectedGiftSlug(pkgId);
-    setSelectedAmount(amount);
-    setCustomAmount("");
-    setPaymentMethod("card");
-
-    const next = new URLSearchParams(searchParams);
-    next.set("gift", pkgId);
-    next.set("amount", String(amount));
-    setSearchParams(next, { replace: true });
+  const handleSelectCause = (causeId: string) => {
+    setSelectedCauseId(causeId);
+    if (causeId !== "holidays") {
+      setSelectedGiftSlug(null);
+      const next = new URLSearchParams(searchParams);
+      next.delete("gift");
+      if (causeId === "general") next.delete("cause");
+      else next.set("cause", causeId);
+      setSearchParams(next, { replace: true });
+    }
   };
 
-  const handleClearGift = () => {
+  const handleResetDesignation = () => {
+    setSelectedCauseId("general");
     setSelectedGiftSlug(null);
     const next = new URLSearchParams(searchParams);
     next.delete("gift");
+    next.delete("cause");
     setSearchParams(next, { replace: true });
   };
 
@@ -136,43 +196,40 @@ export default function Donate() {
   };
 
   const defaultProgramForForm = useMemo(() => {
-    if (activeGiftPackage) return activeGiftPackage.title;
-    if (resolvedGiftTitle) return "Christmas Joy Outreach";
-    return "General donation";
-  }, [activeGiftPackage, resolvedGiftTitle]);
+    if (activeHolidayGift) return activeHolidayGift.title;
+    if (selectedGiftSlug) return "Happy Holidays Outreach";
+    return activeCause.programValue;
+  }, [activeHolidayGift, selectedGiftSlug, activeCause]);
 
   return (
     <div className="min-h-screen bg-[#f8fafc] font-source-serif">
-      {/* ── Solid Christmas Hero Header ── */}
-      <div className="bg-[#14532d] text-white py-24 lg:py-28 relative overflow-hidden">
-        <SnowfallCanvas className="absolute inset-0 w-full h-full" density={26} />
-
+      {/* ── Solid Open Humanitarian Hero Header ── */}
+      <div className="bg-[#032B45] text-white pt-24 pb-16 sm:py-24 lg:py-28 relative overflow-hidden">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 relative z-10 text-center">
           <motion.div
-            initial={{ opacity: 0, y: 24 }}
+            initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, ease: "easeOut" }}
+            transition={{ duration: 0.55, ease: "easeOut" }}
           >
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#b91c1c] border border-[#F5B800] text-white text-xs font-extrabold uppercase tracking-[0.16em] mb-6">
-              <TreePine className="w-3.5 h-3.5 text-[#FFD13B]" />
-              <span>Christmas Season · 100% Direct Aid</span>
-              <HollySprig className="w-5 h-5" />
+            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#0a2540] border border-[#F5B800] text-[#F5B800] text-[11px] sm:text-xs font-black uppercase tracking-[0.16em] mb-6">
+              <Heart className="w-3.5 h-3.5 fill-[#F5B800]" />
+              <span>Make A Difference · Year-Round Impact</span>
             </div>
-            <h1 className="text-4xl sm:text-5xl md:text-6xl font-black mb-6 tracking-tight font-playfair">
-              Give the Less Privileged <br />
-              <span className="text-[#FFD13B] italic font-playfair">a Good Christmas</span>
+            <h1 className="text-3xl sm:text-5xl md:text-6xl font-black mb-5 tracking-tight font-playfair leading-tight">
+              Empower Change Through <br className="hidden sm:inline" />
+              <span className="text-[#F5B800] italic font-playfair">Generosity</span>
             </h1>
-            <p className="text-lg md:text-xl text-white/90 max-w-2xl mx-auto leading-relaxed font-medium">
-              Sponsor warm holiday meals, cozy blankets, and gifts for vulnerable children across
-              Atlanta and East Africa—every dollar goes directly toward dignity and care.
+            <p className="text-base sm:text-lg md:text-xl text-slate-200 max-w-2xl mx-auto leading-relaxed font-medium">
+              Support our year-round outreach in food support, education, healthcare, economic
+              empowerment, or dedicate an optional seasonal gift.
             </p>
           </motion.div>
         </div>
 
-        {/* Crisp SVG Curve to Body */}
+        {/* Crisp SVG Curve */}
         <div className="absolute bottom-0 left-0 w-full overflow-hidden leading-none z-0">
           <svg
-            className="relative block w-full h-[46px] md:h-[68px]"
+            className="relative block w-full h-[38px] md:h-[64px]"
             data-name="Layer 1"
             xmlns="http://www.w3.org/2000/svg"
             viewBox="0 0 1200 120"
@@ -186,426 +243,62 @@ export default function Donate() {
         </div>
       </div>
 
-      <CandyStripeBar />
-
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 pb-20 pt-10 relative z-20">
-        <div className="grid lg:grid-cols-12 gap-8 lg:gap-10 items-start">
-          {/* ── Left Column: Christmas Gift Picker, Impact & Other Ways to Give ── */}
-          <div className="lg:col-span-7 space-y-8">
-            {/* Sponsor a Specific Christmas Gift Package */}
-            <div className="bg-white rounded-3xl p-6 sm:p-8 border-2 border-[#14532d] shadow-md">
-              <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
-                <div className="flex items-center gap-3">
-                  <HollySprig className="w-8 h-8 shrink-0" />
-                  <div>
-                    <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#b91c1c] block">
-                      Optional Holiday Dedication
-                    </span>
-                    <h2 className="text-xl sm:text-2xl font-black text-[#14532d] font-playfair">
-                      Choose a Christmas Gift Package
-                    </h2>
-                  </div>
-                </div>
-                {selectedGiftSlug && (
-                  <button
-                    type="button"
-                    onClick={handleClearGift}
-                    className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#fef2f2] hover:bg-[#fee2e2] text-[#991b1b] text-xs font-bold border border-[#b91c1c] transition-colors"
-                  >
-                    <X className="w-3.5 h-3.5" /> General Gift
-                  </button>
-                )}
-              </div>
-
-              <div className="grid sm:grid-cols-2 gap-3.5">
-                {HOLIDAY_GIFT_PACKAGES.map((pkg) => {
-                  const Icon = GIFT_ICONS[pkg.symbol];
-                  const isSelected = selectedGiftSlug === pkg.id;
-                  return (
-                    <button
-                      key={pkg.id}
-                      type="button"
-                      onClick={() => handleSelectGiftPackage(pkg.id, pkg.amount)}
-                      className={`text-left p-4 rounded-2xl border-2 transition-colors flex flex-col justify-between ${
-                        isSelected
-                          ? "bg-[#fef2f2] border-[#b91c1c]"
-                          : "bg-white border-slate-200 hover:border-[#14532d]"
-                      }`}
-                    >
-                      <div className="flex items-center justify-between gap-2 mb-2">
-                        <span
-                          className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider ${
-                            isSelected
-                              ? "bg-[#b91c1c] text-white"
-                              : "bg-[#f0fdf4] text-[#14532d]"
-                          }`}
-                        >
-                          <Icon className="w-3 h-3" />
-                          {pkg.badge}
-                        </span>
-                        <span className="font-heading text-lg font-extrabold text-[#14532d]">
-                          ${pkg.amount}
-                        </span>
-                      </div>
-                      <div>
-                        <div className="font-bold text-slate-900 text-sm">{pkg.title}</div>
-                        <p className="text-xs text-slate-600 mt-1 leading-relaxed">{pkg.impact}</p>
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Solid Impact Card */}
+      {/* Main Content: Checkout First on Mobile, Side-by-Side on Desktop */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 pb-16 sm:pb-24 pt-6 sm:pt-10 relative z-20">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+          {/* ── Right on Desktop, First on Mobile: Solid Checkout Widget ── */}
+          <div
+            id="donate-checkout"
+            className="order-1 lg:order-2 lg:col-span-5 lg:sticky lg:top-28"
+          >
             <motion.div
-              initial={{ opacity: 0, x: -16 }}
-              animate={{ opacity: 1, x: 0 }}
-              className="bg-white rounded-3xl shadow-md p-6 sm:p-8 border border-slate-200"
-            >
-              <div className="flex items-center gap-4 mb-6">
-                <div className="w-12 h-12 bg-[#FFD13B] rounded-2xl flex items-center justify-center shrink-0 border border-[#F5B800]">
-                  <Award className="w-6 h-6 text-[#14532d]" />
-                </div>
-                <div>
-                  <h3 className="text-2xl font-black text-[#14532d] font-playfair">
-                    The Power of Your Gift
-                  </h3>
-                  <p className="text-slate-600 text-sm font-medium">
-                    Direct, transparent support in Atlanta &amp; Kenya
-                  </p>
-                </div>
-              </div>
-
-              <div className="bg-[#b91c1c] rounded-2xl p-6 sm:p-7 text-white border border-[#991b1b]">
-                <div className="flex items-center justify-between gap-2 mb-2">
-                  <div className="text-[11px] font-extrabold text-[#FFD13B] uppercase tracking-widest flex items-center gap-2">
-                    <Heart className="w-3.5 h-3.5 fill-[#FFD13B]" />
-                    {resolvedGiftTitle ? resolvedGiftTitle : "Core Christmas Impact"}
-                  </div>
-                  <Globe className="w-5 h-5 text-white/75" />
-                </div>
-                <AnimatePresence mode="wait">
-                  <motion.div
-                    key={dynamicImpact}
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -10 }}
-                  >
-                    <p className="text-xl sm:text-2xl font-bold text-white leading-snug font-playfair">
-                      {dynamicImpact}
-                    </p>
-                  </motion.div>
-                </AnimatePresence>
-              </div>
-
-              <div className="grid grid-cols-3 gap-4 mt-6">
-                <div className="text-center p-3.5 rounded-2xl bg-[#f0fdf4] border border-[#15803d]">
-                  <div className="text-2xl font-black text-[#14532d] mb-0.5">100%</div>
-                  <div className="text-[10px] text-[#15803d] uppercase tracking-wider font-extrabold">
-                    To Programs
-                  </div>
-                </div>
-                <div className="text-center p-3.5 rounded-2xl bg-[#fef2f2] border border-[#b91c1c]">
-                  <div className="text-2xl font-black text-[#991b1b] mb-0.5">SSL</div>
-                  <div className="text-[10px] text-[#b91c1c] uppercase tracking-wider font-extrabold">
-                    Secure Data
-                  </div>
-                </div>
-                <div className="text-center p-3.5 rounded-2xl bg-[#fffbeb] border border-[#F5B800]">
-                  <div className="text-2xl font-black text-[#14532d] mb-0.5">Tax</div>
-                  <div className="text-[10px] text-[#92400e] uppercase tracking-wider font-extrabold">
-                    501(c)(3) Cert
-                  </div>
-                </div>
-              </div>
-            </motion.div>
-
-            {/* Other Ways to Give */}
-            <div className="space-y-5">
-              <div className="flex items-center justify-between gap-4 pl-1">
-                <h3 className="text-2xl font-black text-[#14532d] flex items-center gap-2.5 font-playfair">
-                  <Gift className="w-6 h-6 text-[#b91c1c]" />
-                  Other Ways to Give
-                </h3>
-                {paymentMethod !== "card" && (
-                  <button
-                    type="button"
-                    onClick={() => setPaymentMethod("card")}
-                    className="text-xs font-extrabold text-[#14532d] hover:text-[#b91c1c] underline"
-                  >
-                    Switch back to Card
-                  </button>
-                )}
-              </div>
-
-              <div className="grid md:grid-cols-2 gap-4">
-                <button
-                  type="button"
-                  onClick={() => setPaymentMethod(paymentMethod === "bank" ? "card" : "bank")}
-                  className={`flex items-start gap-4 p-5 rounded-2xl border-2 transition-colors text-left ${
-                    paymentMethod === "bank"
-                      ? "border-[#14532d] bg-[#f0fdf4]"
-                      : "border-slate-200 bg-white hover:border-[#14532d]"
-                  }`}
-                >
-                  <div
-                    className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
-                      paymentMethod === "bank"
-                        ? "bg-[#14532d] text-white"
-                        : "bg-slate-100 text-slate-600"
-                    }`}
-                  >
-                    <Building2 className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <div className="font-black text-slate-900 mb-0.5">Bank &amp; Wire Transfer</div>
-                    <p className="text-xs text-slate-600">Direct deposit from any global bank.</p>
-                  </div>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setPaymentMethod(paymentMethod === "crypto" ? "card" : "crypto")}
-                  className={`flex items-start gap-4 p-5 rounded-2xl border-2 transition-colors text-left ${
-                    paymentMethod === "crypto"
-                      ? "border-[#b91c1c] bg-[#fef2f2]"
-                      : "border-slate-200 bg-white hover:border-[#b91c1c]"
-                  }`}
-                >
-                  <div
-                    className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
-                      paymentMethod === "crypto"
-                        ? "bg-[#b91c1c] text-white"
-                        : "bg-slate-100 text-slate-600"
-                    }`}
-                  >
-                    <Bitcoin className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <div className="font-black text-slate-900 mb-0.5">Cryptocurrency</div>
-                    <p className="text-xs text-slate-600">Donate BTC, ETH, and USDT.</p>
-                  </div>
-                </button>
-              </div>
-
-              {/* Bank Details Dropdown */}
-              <AnimatePresence>
-                {paymentMethod === "bank" && (
-                  <motion.div
-                    initial={{ opacity: 0, height: 0 }}
-                    animate={{ opacity: 1, height: "auto" }}
-                    exit={{ opacity: 0, height: 0 }}
-                    className="bg-white border-2 border-[#14532d] rounded-3xl p-6 sm:p-8 overflow-hidden"
-                  >
-                    <div className="flex items-center gap-2 mb-6 text-[#14532d]">
-                      <Lock className="w-4 h-4 text-[#b91c1c]" />
-                      <span className="text-xs font-extrabold uppercase tracking-wider">
-                        Bank Deposit Information
-                      </span>
-                    </div>
-                    <div className="grid sm:grid-cols-2 gap-6">
-                      <div>
-                        <div className="text-[10px] font-bold uppercase tracking-widest text-slate-500 mb-1">
-                          Bank Name
-                        </div>
-                        <div className="text-base font-black text-slate-900">
-                          Standard Chartered Bank
-                        </div>
-
-                        <div className="text-[10px] font-bold uppercase tracking-widest text-slate-500 mt-5 mb-1">
-                          Account Number
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <span className="text-lg font-black font-mono text-[#14532d]">
-                            0123456789
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() => handleCopyText("acct", "0123456789")}
-                            className="p-1.5 rounded-lg bg-[#f0fdf4] hover:bg-[#dcfce7] text-[#14532d] border border-[#15803d]"
-                            aria-label="Copy account number"
-                          >
-                            {copiedField === "acct" ? (
-                              <Check className="w-3.5 h-3.5" />
-                            ) : (
-                              <Copy className="w-3.5 h-3.5" />
-                            )}
-                          </button>
-                        </div>
-                      </div>
-
-                      <div>
-                        <div className="text-[10px] font-bold uppercase tracking-widest text-slate-500 mb-1">
-                          SWIFT / BIC Code
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <span className="text-lg font-black font-mono text-[#14532d]">
-                            SCBLUS33XXX
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() => handleCopyText("swift", "SCBLUS33XXX")}
-                            className="p-1.5 rounded-lg bg-[#f0fdf4] hover:bg-[#dcfce7] text-[#14532d] border border-[#15803d]"
-                            aria-label="Copy SWIFT code"
-                          >
-                            {copiedField === "swift" ? (
-                              <Check className="w-3.5 h-3.5" />
-                            ) : (
-                              <Copy className="w-3.5 h-3.5" />
-                            )}
-                          </button>
-                        </div>
-
-                        <div className="text-[10px] font-bold uppercase tracking-widest text-slate-500 mt-5 mb-1">
-                          Account Holder
-                        </div>
-                        <div className="text-base font-black uppercase text-slate-900">
-                          Cross-borders Outreach
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="mt-6 pt-5 border-t border-slate-200 flex items-start gap-3 bg-[#f0fdf4] p-4 rounded-2xl border border-[#15803d]">
-                      <Smartphone className="w-5 h-5 text-[#b91c1c] shrink-0 mt-0.5" />
-                      <p className="text-xs sm:text-sm text-slate-700 leading-relaxed font-medium">
-                        Send a confirmation screenshot to{" "}
-                        <span className="font-bold text-[#14532d]">donations@crossborders.ngo</span>{" "}
-                        to receive your tax receipt.
-                      </p>
-                    </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-
-              {/* Crypto Details Dropdown */}
-              <AnimatePresence>
-                {paymentMethod === "crypto" && (
-                  <motion.div
-                    initial={{ opacity: 0, height: 0 }}
-                    animate={{ opacity: 1, height: "auto" }}
-                    exit={{ opacity: 0, height: 0 }}
-                    className="bg-[#14532d] text-white rounded-3xl p-6 sm:p-8 border-2 border-[#b91c1c] overflow-hidden"
-                  >
-                    <div className="flex items-center gap-2 mb-6 text-[#FFD13B]">
-                      <Bitcoin className="w-4 h-4" />
-                      <span className="text-xs font-extrabold uppercase tracking-wider">
-                        Crypto Wallet Addresses
-                      </span>
-                    </div>
-                    <div className="space-y-5">
-                      <div>
-                        <div className="flex items-center justify-between mb-2">
-                          <span className="text-[11px] text-[#FFD13B] font-extrabold uppercase tracking-wider">
-                            Bitcoin (BTC)
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() =>
-                              handleCopyText("btc", "bc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh")
-                            }
-                            className="inline-flex items-center gap-1 text-xs font-bold text-white bg-[#0c3b20] hover:bg-[#b91c1c] px-2.5 py-1 rounded-lg border border-white/20"
-                          >
-                            {copiedField === "btc" ? (
-                              <>
-                                <Check className="w-3.5 h-3.5" /> Copied
-                              </>
-                            ) : (
-                              <>
-                                <Copy className="w-3.5 h-3.5" /> Copy
-                              </>
-                            )}
-                          </button>
-                        </div>
-                        <div className="bg-[#0c3b20] p-3.5 rounded-xl font-mono text-xs sm:text-sm break-all border border-[#166534] select-all">
-                          bc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh
-                        </div>
-                      </div>
-
-                      <div>
-                        <div className="flex items-center justify-between mb-2">
-                          <span className="text-[11px] text-[#FFD13B] font-extrabold uppercase tracking-wider">
-                            Ethereum / ERC-20 (ETH, USDT)
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() =>
-                              handleCopyText("eth", "0x71C7656EC7ab88b098defB751B7401B5f6d8976F")
-                            }
-                            className="inline-flex items-center gap-1 text-xs font-bold text-white bg-[#0c3b20] hover:bg-[#b91c1c] px-2.5 py-1 rounded-lg border border-white/20"
-                          >
-                            {copiedField === "eth" ? (
-                              <>
-                                <Check className="w-3.5 h-3.5" /> Copied
-                              </>
-                            ) : (
-                              <>
-                                <Copy className="w-3.5 h-3.5" /> Copy
-                              </>
-                            )}
-                          </button>
-                        </div>
-                        <div className="bg-[#0c3b20] p-3.5 rounded-xl font-mono text-xs sm:text-sm break-all border border-[#166534] select-all">
-                          0x71C7656EC7ab88b098defB751B7401B5f6d8976F
-                        </div>
-                      </div>
-                    </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
-          </div>
-
-          {/* ── Right Column: Solid Christmas Checkout Widget ── */}
-          <div className="lg:col-span-5 lg:sticky lg:top-28 pt-2 lg:pt-0">
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
+              initial={{ opacity: 0, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.15 }}
-              className="bg-white rounded-3xl shadow-xl border-2 border-[#14532d] overflow-hidden"
+              transition={{ delay: 0.1 }}
+              className="bg-white rounded-3xl shadow-lg border-2 border-[#032B45] overflow-hidden"
             >
-              {/* Solid Red/White/Green Christmas Ribbon Top Bar */}
-              <CandyStripeBar />
+              {/* Solid Warm Gold Top Bar */}
+              <div className="h-2 w-full bg-[#F5B800]" />
 
-              <div className="p-6 sm:p-8">
-                {resolvedGiftTitle && (
-                  <div className="mb-5 flex items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-[#fef2f2] border border-[#b91c1c] text-slate-900">
+              <div className="p-5 sm:p-8">
+                {dedicationTitle && (
+                  <div className="mb-5 flex items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-[#fffbeb] border border-[#F5B800] text-[#032B45]">
                     <div className="flex items-center gap-3 min-w-0">
                       <Gift className="w-5 h-5 text-[#b91c1c] shrink-0" />
                       <div className="text-xs sm:text-sm leading-snug min-w-0">
-                        <span className="font-extrabold uppercase tracking-wider text-[10px] text-[#991b1b] block">
-                          Christmas Gift Dedication
+                        <span className="font-extrabold uppercase tracking-wider text-[10px] text-[#92400e] block">
+                          Selected Cause
                         </span>
-                        <span className="font-bold text-[#14532d] truncate block">
-                          {resolvedGiftTitle}
+                        <span className="font-bold text-[#032B45] truncate block">
+                          {dedicationTitle}
                         </span>
                       </div>
                     </div>
                     <button
                       type="button"
-                      onClick={handleClearGift}
-                      className="text-slate-500 hover:text-[#991b1b] p-1"
-                      aria-label="Clear gift dedication"
+                      onClick={handleResetDesignation}
+                      className="text-slate-500 hover:text-[#032B45] p-1 shrink-0"
+                      aria-label="Clear cause selection"
                     >
                       <X className="w-4 h-4" />
                     </button>
                   </div>
                 )}
 
-                <h2 className="text-2xl sm:text-3xl font-black text-[#14532d] mb-6 flex items-center gap-3 font-playfair">
-                  <CreditCard className="w-7 h-7 text-[#b91c1c]" />
+                <h2 className="text-2xl sm:text-3xl font-black text-[#032B45] mb-6 flex items-center gap-3 font-playfair">
+                  <CreditCard className="w-7 h-7 text-[#F5B800]" />
                   Checkout
                 </h2>
 
                 {/* Frequency Toggle */}
-                <div className="flex p-1.5 bg-slate-100 rounded-full mb-7 border border-slate-200">
+                <div className="flex p-1.5 bg-slate-100 rounded-full mb-6 border border-slate-200">
                   <button
                     type="button"
                     onClick={() => setDonationType("one-time")}
                     className={`flex-1 py-3 rounded-full text-xs sm:text-sm font-black transition-colors uppercase tracking-widest ${
                       donationType === "one-time"
-                        ? "bg-[#14532d] text-white"
-                        : "text-slate-600 hover:text-slate-900"
+                        ? "bg-[#032B45] text-white"
+                        : "text-slate-600 hover:text-[#032B45]"
                     }`}
                   >
                     One-time
@@ -613,67 +306,41 @@ export default function Donate() {
                   <button
                     type="button"
                     onClick={() => setDonationType("monthly")}
-                    className={`flex-1 py-3 rounded-full text-xs sm:text-sm font-black transition-colors flex items-center justify-center gap-2 uppercase tracking-widest ${
+                    className={`flex-1 py-3 rounded-full text-xs sm:text-sm font-black transition-colors flex items-center justify-center gap-1.5 uppercase tracking-widest ${
                       donationType === "monthly"
-                        ? "bg-[#b91c1c] text-white"
-                        : "text-slate-600 hover:text-slate-900"
+                        ? "bg-[#F5B800] text-[#032B45]"
+                        : "text-slate-600 hover:text-[#032B45]"
                     }`}
                   >
                     <Calendar className="w-4 h-4" /> Monthly
                   </button>
                 </div>
 
-                {/* Amounts Grid */}
-                <div className="space-y-4 mb-7">
-                  <div className="grid grid-cols-3 gap-3">
-                    {predefinedAmounts.map((amount) => (
-                      <button
-                        key={amount}
-                        type="button"
-                        onClick={() => {
-                          setSelectedAmount(amount);
-                          setCustomAmount("");
-                          setPaymentMethod("card");
-                        }}
-                        className={`py-4 rounded-2xl font-black text-lg sm:text-xl transition-colors border-2 ${
-                          selectedAmount === amount
-                            ? "border-[#b91c1c] bg-[#fef2f2] text-[#991b1b]"
-                            : "border-slate-200 bg-white text-slate-700 hover:border-[#14532d]"
-                        }`}
-                      >
-                        ${amount}
-                      </button>
-                    ))}
-                  </div>
-
-                  {/* Custom Amount */}
+                {/* Custom Amount Only */}
+                <div className="space-y-2 mb-6">
+                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-600">
+                    Donation Amount ($ USD)
+                  </label>
                   <div className="relative">
-                    <div className="absolute inset-y-0 left-0 pl-5 flex items-center pointer-events-none">
-                      <DollarSign
-                        className={`w-5 h-5 font-bold ${
-                          !selectedAmount && customAmount ? "text-[#b91c1c]" : "text-slate-400"
-                        }`}
-                      />
+                    <div className="absolute inset-y-0 left-0 pl-4 sm:pl-5 flex items-center pointer-events-none">
+                      <DollarSign className="w-6 h-6 font-bold text-[#F5B800]" />
                     </div>
                     <input
                       type="number"
                       min="1"
-                      placeholder="Enter custom amount"
+                      step="any"
+                      placeholder="Enter amount (e.g. 25, 50, 100...)"
                       value={customAmount}
                       onChange={(e) => {
                         setCustomAmount(e.target.value);
-                        if (e.target.value) {
-                          setSelectedAmount(null);
-                          setPaymentMethod("card");
-                        }
+                        setPaymentMethod("card");
                       }}
-                      className={`w-full bg-slate-50 pl-12 pr-5 py-4 rounded-2xl border-2 font-black text-xl text-[#14532d] transition-colors focus:outline-none placeholder:text-slate-400 placeholder:font-medium placeholder:text-base ${
-                        !selectedAmount && customAmount
-                          ? "border-[#b91c1c] bg-white"
-                          : "border-slate-200 focus:border-[#14532d]"
-                      }`}
+                      className="w-full bg-slate-50 pl-11 sm:pl-14 pr-4 py-4 rounded-2xl border-2 border-slate-200 focus:border-[#F5B800] focus:bg-white text-2xl font-black text-[#032B45] transition-all focus:outline-none placeholder:text-slate-400 placeholder:font-medium placeholder:text-base"
                     />
                   </div>
+                  <p className="text-[11px] text-slate-500 font-medium">
+                    Type any amount you wish to contribute — open for all causes and programs.
+                  </p>
                 </div>
 
                 {/* Stripe / Checkout Area */}
@@ -682,7 +349,7 @@ export default function Donate() {
                     <span className="text-slate-500 font-bold uppercase tracking-widest text-[11px]">
                       Total Contribution
                     </span>
-                    <span className="text-[#14532d] font-black text-3xl sm:text-4xl font-playfair">
+                    <span className="text-[#032B45] font-black text-3xl sm:text-4xl font-playfair">
                       ${currentAmount.toLocaleString()}
                     </span>
                   </div>
@@ -697,16 +364,21 @@ export default function Donate() {
                         />
                       </Elements>
                     ) : (
-                      <div className="bg-[#f8fafc] rounded-2xl p-6 border border-slate-200 text-center">
-                        <AlertCircle className="w-10 h-10 text-[#b91c1c] mx-auto mb-3" />
+                      <div className="bg-slate-50 rounded-2xl p-5 sm:p-6 border border-slate-200 text-center">
+                        <AlertCircle className="w-10 h-10 text-slate-400 mx-auto mb-3" />
                         <p className="text-sm text-slate-600 mb-5 font-medium leading-relaxed">
-                          Card payments are currently being finalized. You can give immediately via
-                          Bank Transfer or Crypto on the left.
+                          Card payments are currently being finalized. You can complete your gift via
+                          Bank Transfer or Crypto below.
                         </p>
                         <button
                           type="button"
-                          onClick={() => setPaymentMethod("bank")}
-                          className="w-full py-4 bg-[#14532d] hover:bg-[#0c3b20] text-white rounded-xl font-black uppercase tracking-widest text-xs transition-colors flex items-center justify-center gap-2"
+                          onClick={() => {
+                            setPaymentMethod("bank");
+                            document
+                              .getElementById("other-ways-to-give")
+                              ?.scrollIntoView({ behavior: "smooth" });
+                          }}
+                          className="w-full py-4 bg-[#032B45] hover:bg-[#053D61] text-white rounded-xl font-black uppercase tracking-widest text-xs transition-colors flex items-center justify-center gap-2"
                         >
                           View Bank Details <ChevronRight className="w-4 h-4" />
                         </button>
@@ -725,65 +397,432 @@ export default function Donate() {
                 </div>
 
                 {/* Security Badges */}
-                <div className="mt-7 flex flex-wrap items-center justify-center gap-6 text-slate-500">
+                <div className="mt-7 flex flex-wrap items-center justify-center gap-4 sm:gap-6 text-slate-500">
                   <div className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-[0.18em]">
-                    <Shield className="w-3.5 h-3.5 text-[#15803d]" /> SSL Secured
+                    <Shield className="w-3.5 h-3.5 text-emerald-600" /> SSL Secured
                   </div>
                   <div className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-[0.18em]">
-                    <Lock className="w-3.5 h-3.5 text-[#14532d]" /> AES-256 Encrypted
+                    <Lock className="w-3.5 h-3.5 text-[#032B45]" /> AES-256 Encrypted
                   </div>
                 </div>
               </div>
             </motion.div>
           </div>
+
+          {/* ── Left on Desktop, Second on Mobile: Open Program Choice, Impact & Other Ways ── */}
+          <div className="order-2 lg:order-1 lg:col-span-7 space-y-7 sm:space-y-8">
+            {/* Open Fund / Cause Selector */}
+            <div className="bg-white rounded-3xl p-5 sm:p-8 border border-slate-200 shadow-sm">
+              <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
+                <div>
+                  <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#F5B800] block">
+                    Open Giving · Choose Any Area
+                  </span>
+                  <h2 className="text-xl sm:text-2xl font-black text-[#032B45] font-playfair">
+                    Direct Your Contribution
+                  </h2>
+                </div>
+                {(selectedCauseId !== "general" || selectedGiftSlug) && (
+                  <button
+                    type="button"
+                    onClick={handleResetDesignation}
+                    className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-[#032B45] text-xs font-bold border border-slate-300 transition-colors"
+                  >
+                    <X className="w-3.5 h-3.5" /> Reset to General
+                  </button>
+                )}
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {OUTREACH_CAUSES.map((cause) => {
+                  const Icon = cause.icon;
+                  const isSelected = selectedCauseId === cause.id;
+                  return (
+                    <button
+                      key={cause.id}
+                      type="button"
+                      onClick={() => handleSelectCause(cause.id)}
+                      className={`text-left p-4 rounded-2xl border-2 transition-colors flex flex-col justify-between ${
+                        isSelected
+                          ? "bg-[#fffbeb] border-[#F5B800]"
+                          : "bg-white border-slate-200 hover:border-[#032B45]"
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-2 mb-2">
+                        <span
+                          className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider ${
+                            isSelected
+                              ? "bg-[#032B45] text-[#FFD13B]"
+                              : "bg-slate-100 text-slate-700"
+                          }`}
+                        >
+                          <Icon className="w-3 h-3" />
+                          {cause.tag}
+                        </span>
+                      </div>
+                      <div>
+                        <div className="font-bold text-[#032B45] text-sm">{cause.title}</div>
+                        <p className="text-xs text-slate-600 mt-1 leading-relaxed">
+                          {cause.summary}
+                        </p>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Solid Impact Card */}
+            <motion.div
+              initial={{ opacity: 0, x: -16 }}
+              animate={{ opacity: 1, x: 0 }}
+              className="bg-white rounded-3xl shadow-sm p-5 sm:p-8 border border-slate-200"
+            >
+              <div className="flex items-center gap-4 mb-5">
+                <div className="w-12 h-12 bg-[#F5B800] rounded-2xl flex items-center justify-center shrink-0">
+                  <Award className="w-6 h-6 text-[#032B45]" />
+                </div>
+                <div>
+                  <h3 className="text-xl sm:text-2xl font-black text-[#032B45] font-playfair">
+                    The Power of Your Gift
+                  </h3>
+                  <p className="text-slate-600 text-sm font-medium">
+                    See how your contribution transforms lives
+                  </p>
+                </div>
+              </div>
+
+              <div className="bg-[#032B45] rounded-2xl p-5 sm:p-7 text-white">
+                <div className="flex items-center justify-between gap-2 mb-2">
+                  <div className="text-[11px] font-black text-[#F5B800] uppercase tracking-widest flex items-center gap-2">
+                    <Heart className="w-3.5 h-3.5 fill-[#F5B800]" />
+                    {dedicationTitle ? dedicationTitle : "Core Impact"}
+                  </div>
+                  <Globe className="w-5 h-5 text-white/60" />
+                </div>
+                <AnimatePresence mode="wait">
+                  <motion.div
+                    key={dynamicImpact}
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -10 }}
+                  >
+                    <p className="text-lg sm:text-2xl font-bold text-white leading-snug font-playfair">
+                      {dynamicImpact}
+                    </p>
+                  </motion.div>
+                </AnimatePresence>
+              </div>
+
+              <div className="grid grid-cols-3 gap-2.5 sm:gap-4 mt-5">
+                <div className="text-center p-3 sm:p-4 rounded-2xl bg-slate-50 border border-slate-200">
+                  <div className="text-xl sm:text-3xl font-black text-[#032B45] mb-0.5">100%</div>
+                  <div className="text-[9px] sm:text-[10px] text-slate-600 uppercase tracking-wider font-extrabold">
+                    To Programs
+                  </div>
+                </div>
+                <div className="text-center p-3 sm:p-4 rounded-2xl bg-slate-50 border border-slate-200">
+                  <div className="text-xl sm:text-3xl font-black text-[#032B45] mb-0.5">SSL</div>
+                  <div className="text-[9px] sm:text-[10px] text-slate-600 uppercase tracking-wider font-extrabold">
+                    Secure Data
+                  </div>
+                </div>
+                <div className="text-center p-3 sm:p-4 rounded-2xl bg-slate-50 border border-slate-200">
+                  <div className="text-xl sm:text-3xl font-black text-[#032B45] mb-0.5">Tax</div>
+                  <div className="text-[9px] sm:text-[10px] text-slate-600 uppercase tracking-wider font-extrabold">
+                    501(c)(3)
+                  </div>
+                </div>
+              </div>
+            </motion.div>
+
+            {/* Other Ways to Give */}
+            <div id="other-ways-to-give" className="space-y-5">
+              <div className="flex flex-wrap items-center justify-between gap-3 pl-1">
+                <h3 className="text-xl sm:text-2xl font-black text-[#032B45] flex items-center gap-2.5 font-playfair">
+                  <Building2 className="w-6 h-6 text-[#F5B800]" />
+                  Other Ways to Give
+                </h3>
+                {paymentMethod !== "card" && (
+                  <button
+                    type="button"
+                    onClick={() => setPaymentMethod("card")}
+                    className="text-xs font-extrabold text-[#032B45] hover:text-[#F5B800] underline"
+                  >
+                    Switch back to Card
+                  </button>
+                )}
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <button
+                  type="button"
+                  onClick={() => setPaymentMethod(paymentMethod === "bank" ? "card" : "bank")}
+                  className={`flex items-start gap-4 p-5 rounded-2xl border-2 transition-colors text-left ${
+                    paymentMethod === "bank"
+                      ? "border-[#032B45] bg-[#fffbeb]"
+                      : "border-slate-200 bg-white hover:border-[#032B45]"
+                  }`}
+                >
+                  <div
+                    className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
+                      paymentMethod === "bank"
+                        ? "bg-[#032B45] text-[#F5B800]"
+                        : "bg-slate-100 text-slate-600"
+                    }`}
+                  >
+                    <Building2 className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <div className="font-black text-[#032B45] mb-0.5">Bank &amp; Wire Transfer</div>
+                    <p className="text-xs text-slate-600">Direct deposit from any global bank.</p>
+                  </div>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setPaymentMethod(paymentMethod === "crypto" ? "card" : "crypto")}
+                  className={`flex items-start gap-4 p-5 rounded-2xl border-2 transition-colors text-left ${
+                    paymentMethod === "crypto"
+                      ? "border-[#F5B800] bg-[#fffbeb]"
+                      : "border-slate-200 bg-white hover:border-[#032B45]"
+                  }`}
+                >
+                  <div
+                    className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
+                      paymentMethod === "crypto"
+                        ? "bg-[#F5B800] text-[#032B45]"
+                        : "bg-slate-100 text-slate-600"
+                    }`}
+                  >
+                    <Bitcoin className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <div className="font-black text-[#032B45] mb-0.5">Cryptocurrency</div>
+                    <p className="text-xs text-slate-600">Donate BTC, ETH, and USDT.</p>
+                  </div>
+                </button>
+              </div>
+
+              {/* Bank Details Dropdown */}
+              <AnimatePresence>
+                {paymentMethod === "bank" && (
+                  <motion.div
+                    initial={{ opacity: 0, height: 0 }}
+                    animate={{ opacity: 1, height: "auto" }}
+                    exit={{ opacity: 0, height: 0 }}
+                    className="bg-white border-2 border-[#032B45] rounded-3xl p-5 sm:p-8 overflow-hidden"
+                  >
+                    <div className="flex items-center gap-2 mb-5 text-[#032B45]">
+                      <Lock className="w-4 h-4 text-[#F5B800]" />
+                      <span className="text-xs font-extrabold uppercase tracking-wider">
+                        Bank Deposit Information
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 sm:gap-6">
+                      <div>
+                        <div className="text-[10px] font-bold uppercase tracking-widest text-slate-500 mb-1">
+                          Bank Name
+                        </div>
+                        <div className="text-base font-black text-[#032B45]">
+                          Standard Chartered Bank
+                        </div>
+
+                        <div className="text-[10px] font-bold uppercase tracking-widest text-slate-500 mt-4 mb-1">
+                          Account Number
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <span className="text-lg font-black font-mono text-[#032B45]">
+                            0123456789
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => handleCopyText("acct", "0123456789")}
+                            className="p-1.5 rounded-lg bg-slate-100 hover:bg-[#F5B800] text-[#032B45] border border-slate-300"
+                            aria-label="Copy account number"
+                          >
+                            {copiedField === "acct" ? (
+                              <Check className="w-3.5 h-3.5" />
+                            ) : (
+                              <Copy className="w-3.5 h-3.5" />
+                            )}
+                          </button>
+                        </div>
+                      </div>
+
+                      <div>
+                        <div className="text-[10px] font-bold uppercase tracking-widest text-slate-500 mb-1">
+                          SWIFT / BIC Code
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <span className="text-lg font-black font-mono text-[#032B45]">
+                            SCBLUS33XXX
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => handleCopyText("swift", "SCBLUS33XXX")}
+                            className="p-1.5 rounded-lg bg-slate-100 hover:bg-[#F5B800] text-[#032B45] border border-slate-300"
+                            aria-label="Copy SWIFT code"
+                          >
+                            {copiedField === "swift" ? (
+                              <Check className="w-3.5 h-3.5" />
+                            ) : (
+                              <Copy className="w-3.5 h-3.5" />
+                            )}
+                          </button>
+                        </div>
+
+                        <div className="text-[10px] font-bold uppercase tracking-widest text-slate-500 mt-4 mb-1">
+                          Account Holder
+                        </div>
+                        <div className="text-base font-black uppercase text-[#032B45]">
+                          Cross-borders Outreach
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="mt-6 pt-4 border-t border-slate-200 flex items-start gap-3 bg-slate-50 p-4 rounded-2xl border border-slate-200">
+                      <Smartphone className="w-5 h-5 text-[#F5B800] shrink-0 mt-0.5" />
+                      <p className="text-xs sm:text-sm text-slate-700 leading-relaxed font-medium break-words">
+                        Send a confirmation screenshot to{" "}
+                        <span className="font-bold text-[#032B45]">donations@crossborders.ngo</span>{" "}
+                        to receive your tax receipt.
+                      </p>
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+
+              {/* Crypto Details Dropdown */}
+              <AnimatePresence>
+                {paymentMethod === "crypto" && (
+                  <motion.div
+                    initial={{ opacity: 0, height: 0 }}
+                    animate={{ opacity: 1, height: "auto" }}
+                    exit={{ opacity: 0, height: 0 }}
+                    className="bg-[#032B45] text-white rounded-3xl p-5 sm:p-8 border-2 border-[#F5B800] overflow-hidden"
+                  >
+                    <div className="flex items-center gap-2 mb-5 text-[#F5B800]">
+                      <Bitcoin className="w-4 h-4" />
+                      <span className="text-xs font-extrabold uppercase tracking-wider">
+                        Crypto Wallet Addresses
+                      </span>
+                    </div>
+                    <div className="space-y-5">
+                      <div>
+                        <div className="flex items-center justify-between gap-2 mb-2">
+                          <span className="text-[11px] text-[#F5B800] font-extrabold uppercase tracking-wider">
+                            Bitcoin (BTC)
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              handleCopyText("btc", "bc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh")
+                            }
+                            className="inline-flex items-center gap-1 text-xs font-bold text-[#032B45] bg-[#F5B800] hover:bg-[#FFD13B] px-2.5 py-1 rounded-lg"
+                          >
+                            {copiedField === "btc" ? (
+                              <>
+                                <Check className="w-3.5 h-3.5" /> Copied
+                              </>
+                            ) : (
+                              <>
+                                <Copy className="w-3.5 h-3.5" /> Copy
+                              </>
+                            )}
+                          </button>
+                        </div>
+                        <div className="bg-[#0a2540] p-3.5 rounded-xl font-mono text-xs sm:text-sm break-all border border-white/15 select-all">
+                          bc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh
+                        </div>
+                      </div>
+
+                      <div>
+                        <div className="flex items-center justify-between gap-2 mb-2">
+                          <span className="text-[11px] text-[#F5B800] font-extrabold uppercase tracking-wider">
+                            Ethereum / ERC-20 (ETH, USDT)
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              handleCopyText("eth", "0x71C7656EC7ab88b098defB751B7401B5f6d8976F")
+                            }
+                            className="inline-flex items-center gap-1 text-xs font-bold text-[#032B45] bg-[#F5B800] hover:bg-[#FFD13B] px-2.5 py-1 rounded-lg"
+                          >
+                            {copiedField === "eth" ? (
+                              <>
+                                <Check className="w-3.5 h-3.5" /> Copied
+                              </>
+                            ) : (
+                              <>
+                                <Copy className="w-3.5 h-3.5" /> Copy
+                              </>
+                            )}
+                          </button>
+                        </div>
+                        <div className="bg-[#0a2540] p-3.5 rounded-xl font-mono text-xs sm:text-sm break-all border border-white/15 select-all">
+                          0x71C7656EC7ab88b098defB751B7401B5f6d8976F
+                        </div>
+                      </div>
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+          </div>
         </div>
       </div>
 
       {/* ── Solid Trust Section ── */}
-      <section className="bg-white py-20 border-t border-slate-200">
+      <section className="bg-white py-16 sm:py-20 border-t border-slate-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
-          <div className="text-center mb-14">
-            <h2 className="text-3xl md:text-5xl font-black text-[#14532d] mb-4 font-playfair">
-              Why Trust <span className="text-[#b91c1c]">Us?</span>
+          <div className="text-center mb-12 sm:mb-14">
+            <h2 className="text-3xl md:text-5xl font-black text-[#032B45] mb-4 font-playfair">
+              Why Trust <span className="text-[#F5B800]">Us?</span>
             </h2>
-            <div className="w-20 h-1.5 bg-[#FFD13B] rounded-full mx-auto mb-5" />
-            <p className="text-lg text-slate-600 max-w-2xl mx-auto leading-relaxed">
-              We are committed to the highest standards of financial accountability, transparency,
-              and direct community impact.
+            <div className="w-20 h-1.5 bg-[#F5B800] rounded-full mx-auto mb-5" />
+            <p className="text-base sm:text-lg text-slate-600 max-w-2xl mx-auto leading-relaxed">
+              Unconditionally committed to financial accountability, transparency, and direct
+              community impact across every border.
             </p>
           </div>
 
-          <div className="grid md:grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">
             {[
               {
                 title: "Financial Audits",
-                desc: "Annual external reviews ensure every Christmas and year-round contribution reaches families effectively.",
+                desc: "Annual external reviews ensure every contribution reaches vulnerable families effectively.",
                 icon: Shield,
-                badgeBg: "bg-[#14532d]",
+                badgeBg: "bg-[#032B45]",
+                iconColor: "text-[#F5B800]",
               },
               {
                 title: "Impact Verified",
-                desc: "Detailed public impact reports quarterly showing tangible meals, blankets, scholarships, and medical care.",
+                desc: "Detailed quarterly public impact reports showing meals, tuition, and clinic care delivered.",
                 icon: CheckCircle2,
-                badgeBg: "bg-[#b91c1c]",
+                badgeBg: "bg-[#F5B800]",
+                iconColor: "text-[#032B45]",
               },
               {
                 title: "Secure Data",
-                desc: "Your personal and payment information is protected by bank-grade SSL and AES-256 encryption standards.",
+                desc: "Personal and financial details are protected by bank-grade SSL and AES-256 encryption.",
                 icon: Lock,
-                badgeBg: "bg-[#F5B800]",
+                badgeBg: "bg-[#032B45]",
+                iconColor: "text-[#F5B800]",
               },
             ].map((item, i) => (
               <div
                 key={i}
-                className="text-center bg-[#f8fafc] p-8 rounded-3xl border border-slate-200 hover:border-[#14532d] transition-colors"
+                className="text-center bg-[#f8fafc] p-6 sm:p-8 rounded-3xl border border-slate-200 hover:border-[#032B45] transition-colors"
               >
                 <div
-                  className={`w-16 h-16 ${item.badgeBg} text-white rounded-2xl flex items-center justify-center mx-auto mb-6`}
+                  className={`w-14 h-14 sm:w-16 sm:h-16 ${item.badgeBg} rounded-2xl flex items-center justify-center mx-auto mb-5`}
                 >
-                  <item.icon className={`w-8 h-8 ${item.badgeBg === "bg-[#F5B800]" ? "text-[#14532d]" : "text-white"}`} />
+                  <item.icon className={`w-7 h-7 sm:w-8 sm:h-8 ${item.iconColor}`} />
                 </div>
-                <h3 className="text-xl font-black text-[#14532d] mb-3 font-playfair">{item.title}</h3>
+                <h3 className="text-xl font-black text-[#032B45] mb-2.5 font-playfair">
+                  {item.title}
+                </h3>
                 <p className="text-slate-600 text-sm leading-relaxed font-medium">{item.desc}</p>
               </div>
             ))}
@@ -791,33 +830,33 @@ export default function Donate() {
         </div>
       </section>
 
-      {/* ── Solid Christmas Bottom CTA ── */}
-      <section className="bg-[#991b1b] py-20 text-white">
-        <div className="max-w-4xl mx-auto px-6 text-center">
-          <div className="flex justify-center mb-5">
-            <HollySprig className="w-14 h-14" />
+      {/* ── Solid Bottom CTA ── */}
+      <section className="bg-[#032B45] py-16 sm:py-20 text-white">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 text-center">
+          <div className="w-16 h-16 bg-[#0a2540] border border-[#F5B800] rounded-full flex items-center justify-center mx-auto mb-6">
+            <Heart className="w-8 h-8 text-[#F5B800]" />
           </div>
-          <h2 className="text-3xl md:text-5xl font-black text-white mb-5 font-playfair">
-            Other Ways to Share <span className="text-[#FFD13B]">Christmas Hope</span>
+          <h2 className="text-3xl sm:text-4xl md:text-5xl font-black text-white mb-5 font-playfair">
+            Can&rsquo;t Give Right <span className="text-[#F5B800]">Now?</span>
           </h2>
-          <p className="text-lg text-white/90 mb-10 max-w-2xl mx-auto font-medium leading-relaxed">
-            Can&rsquo;t give financially today? Join our volunteer outreach team, send a free custom
-            Christmas card, or launch a peer fundraiser.
+          <p className="text-base sm:text-lg text-slate-200 mb-9 max-w-2xl mx-auto font-medium leading-relaxed">
+            There are many ways to stand with us—join our volunteer team, launch a peer fundraiser,
+            or share a free Happy Holidays greeting card.
           </p>
 
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Link
-              to="/holidays"
-              className="px-8 py-4 bg-[#FFD13B] hover:bg-[#F5B800] text-[#14532d] rounded-full font-black text-xs sm:text-sm uppercase tracking-widest transition-colors flex items-center justify-center gap-2.5"
+              to="/opportunities"
+              className="w-full sm:w-auto px-8 py-4 bg-[#F5B800] hover:bg-[#FFD13B] text-[#032B45] rounded-full font-black text-xs sm:text-sm uppercase tracking-widest transition-colors flex items-center justify-center gap-2.5"
             >
-              <TreePine className="w-4 h-4 text-[#991b1b]" />
-              Free Christmas E-Cards <ArrowRight className="w-4 h-4" />
+              Explore Opportunities <ArrowRight className="w-4 h-4" />
             </Link>
             <Link
-              to="/opportunities"
-              className="px-8 py-4 bg-[#14532d] hover:bg-[#0c3b20] text-white border border-[#F5B800] rounded-full font-black text-xs sm:text-sm uppercase tracking-widest transition-colors flex items-center justify-center gap-2.5"
+              to="/holidays"
+              className="w-full sm:w-auto px-8 py-4 bg-[#0a2540] hover:bg-[#14532d] text-white border border-[#F5B800] rounded-full font-black text-xs sm:text-sm uppercase tracking-widest transition-colors flex items-center justify-center gap-2.5"
             >
-              Explore Opportunities
+              <Gift className="w-4 h-4 text-[#F5B800]" />
+              Happy Holidays Hub
             </Link>
           </div>
         </div>

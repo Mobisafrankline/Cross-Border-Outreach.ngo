@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Check, Copy, Download, Gift, Share2, TreePine } from "lucide-react";
+import { Check, Copy, Download, Gift, Share2 } from "lucide-react";
 import {
   HOLIDAY_CARD_THEMES,
   HOLIDAY_GREETINGS,
@@ -113,7 +113,7 @@ export default function HolidayCardGenerator() {
   const [recipientName, setRecipientName] = useState("Dear Friend");
   const [senderName, setSenderName] = useState("Cross-Borders Outreach Family");
   const [customMessage, setCustomMessage] = useState(
-    "Wishing you and your loved ones warmth, peace, and abundant joy this Christmas season."
+    "Wishing you and your loved ones warmth, peace, and abundant joy this Happy Holidays season."
   );
   const [copied, setCopied] = useState(false);
   const [downloaded, setDownloaded] = useState(false);
@@ -132,11 +132,11 @@ export default function HolidayCardGenerator() {
     canvas.width = w;
     canvas.height = h;
 
-    // Solid Christmas card background (no gradient / glow)
+    // Solid background color (no gradients or glow)
     ctx.fillStyle = theme.bgStart;
     ctx.fillRect(0, 0, w, h);
 
-    // Crisp red/white/green Christmas header stripe
+    // Crisp red/white/green header stripe
     const stripeH = 12;
     for (let sx = -20; sx < w + 40; sx += 44) {
       ctx.fillStyle = "#b91c1c";
@@ -157,12 +157,12 @@ export default function HolidayCardGenerator() {
     ctx.lineWidth = 1;
     ctx.strokeRect(pad + 10, pad + 10, w - (pad + 10) * 2, h - (pad + 10) * 2);
 
-    // Christmas corner ornaments: 6-branch snow crystals & solid holly berries
+    // Corner ornaments: 6-branch snow crystals & solid holly berries
     drawSnowCrystal(ctx, pad + 56, pad + 56, 22, "#ffffff", 0.7);
     drawSnowCrystal(ctx, w - pad - 56, pad + 56, 22, "#ffffff", 0.7);
     drawCanvasHolly(ctx, w * 0.5, pad + 62, 1.15);
 
-    // Crisp white snow dots
+    // Solid snow dots
     const snowSpots: Array<[number, number, number]> = [
       [0.14, 0.25, 3],
       [0.86, 0.28, 3.5],
@@ -200,12 +200,12 @@ export default function HolidayCardGenerator() {
     // Recipient
     ctx.fillStyle = "#ffffff";
     ctx.font = `600 ${Math.round(w * 0.025)}px Georgia, serif`;
-    ctx.fillText(`To: ${recipientName || "Dear Friend"},`, w / 2, h * 0.34);
+    ctx.fillText(`To: ${recipientName || "Dear Friend"},`, w / 2, h * 0.34, w * 0.8);
 
-    // Main Christmas Greeting
+    // Main Holiday Greeting
     ctx.fillStyle = "#ffffff";
-    ctx.font = `800 ${Math.round(w * 0.05)}px system-ui, -apple-system, sans-serif`;
-    ctx.fillText(greeting.phrase, w / 2, h * 0.45);
+    ctx.font = `800 ${Math.round(w * 0.046)}px system-ui, -apple-system, sans-serif`;
+    ctx.fillText(greeting.phrase, w / 2, h * 0.45, w * 0.84);
 
     // Solid Gold Accent Underline
     ctx.fillStyle = theme.accent;
@@ -219,12 +219,17 @@ export default function HolidayCardGenerator() {
     // Footer Signature
     ctx.fillStyle = theme.accent;
     ctx.font = `700 ${Math.round(w * 0.02)}px system-ui, -apple-system, sans-serif`;
-    ctx.fillText(`— With Christmas love, ${senderName || "A Grateful Partner"} —`, w / 2, h * 0.8);
+    ctx.fillText(
+      `— With warm wishes, ${senderName || "A Grateful Partner"} —`,
+      w / 2,
+      h * 0.8,
+      w * 0.84
+    );
 
     ctx.fillStyle = "rgba(255,255,255,0.85)";
     ctx.font = `500 ${Math.round(w * 0.015)}px system-ui, -apple-system, sans-serif`;
     ctx.fillText(
-      "Cross-Borders Outreach International · Christmas Season of Giving",
+      "Cross-Borders Outreach International · Happy Holidays Season of Giving",
       w / 2,
       h - pad - 24
     );
@@ -241,7 +246,7 @@ export default function HolidayCardGenerator() {
     renderCardToCanvas(offscreen, 1200, 800);
     const dataUrl = offscreen.toDataURL("image/png");
     const link = document.createElement("a");
-    link.download = `christmas-card-${selectedLangId}.png`;
+    link.download = `happy-holidays-card-${selectedLangId}.png`;
     link.href = dataUrl;
     link.click();
     setDownloaded(true);
@@ -271,27 +276,27 @@ export default function HolidayCardGenerator() {
     <div className="bg-white rounded-3xl shadow-md border-2 border-[#14532d] overflow-hidden">
       <div className="grid grid-cols-1 lg:grid-cols-12">
         {/* Solid White Controls Column */}
-        <div className="lg:col-span-5 p-6 sm:p-8 bg-white border-b lg:border-b-0 lg:border-r border-slate-200 space-y-5">
+        <div className="lg:col-span-5 p-5 sm:p-8 bg-white border-b lg:border-b-0 lg:border-r border-slate-200 space-y-5">
           <div className="flex items-center justify-between gap-2">
             <div>
               <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#fef2f2] border border-[#b91c1c] text-[#991b1b] text-xs font-extrabold uppercase tracking-wider mb-3">
-                <TreePine className="w-3.5 h-3.5 text-[#15803d]" />
-                <span>Christmas Card Studio</span>
+                <Gift className="w-3.5 h-3.5 text-[#15803d]" />
+                <span>Happy Holidays Card Studio</span>
               </div>
-              <h3 className="font-heading text-2xl font-extrabold text-[#14532d]">
-                Craft a Christmas Card
+              <h3 className="font-heading text-xl sm:text-2xl font-extrabold text-[#14532d]">
+                Craft a Happy Holidays Card
               </h3>
               <p className="text-sm text-slate-600 mt-1">
-                Personalize and download a crisp Christmas greeting card to share with family or partners.
+                Personalize and download a crisp greeting card to share with family or partners.
               </p>
             </div>
-            <HollySprig className="w-10 h-10 shrink-0" />
+            <HollySprig className="w-9 h-9 sm:w-10 sm:h-10 shrink-0" />
           </div>
 
           {/* Solid Color Theme Picker */}
           <div>
             <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-2">
-              Christmas Color Palette
+              Holiday Color Palette
             </label>
             <div className="grid grid-cols-3 gap-2">
               {HOLIDAY_CARD_THEMES.map((t) => {
@@ -375,7 +380,7 @@ export default function HolidayCardGenerator() {
           {/* Message Input */}
           <div>
             <label className="block text-xs font-bold text-slate-600 mb-1">
-              Christmas Note
+              Holiday Note
             </label>
             <textarea
               rows={3}
@@ -383,12 +388,12 @@ export default function HolidayCardGenerator() {
               value={customMessage}
               onChange={(e) => setCustomMessage(e.target.value)}
               className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#14532d] resize-none"
-              placeholder="Write a warm Christmas message..."
+              placeholder="Write a warm Happy Holidays message..."
             />
           </div>
 
-          {/* Solid Actions */}
-          <div className="flex flex-wrap gap-3 pt-1">
+          {/* Responsive Actions */}
+          <div className="flex flex-col sm:flex-row gap-3 pt-1">
             <button
               type="button"
               onClick={handleDownloadPng}
@@ -400,7 +405,7 @@ export default function HolidayCardGenerator() {
             <button
               type="button"
               onClick={handleShareText}
-              className="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-[#14532d] hover:bg-[#0f3d22] text-white font-bold text-sm transition-colors"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-[#14532d] hover:bg-[#0f3d22] text-white font-bold text-sm transition-colors"
             >
               {copied ? <Check className="w-4 h-4 text-[#FFD13B]" /> : <Share2 className="w-4 h-4" />}
               {copied ? "Copied!" : "Share"}
@@ -409,15 +414,15 @@ export default function HolidayCardGenerator() {
         </div>
 
         {/* Live Card Preview Column */}
-        <div className="lg:col-span-7 p-6 sm:p-8 flex flex-col justify-center bg-[#f0fdf4]">
-          <div className="flex items-center justify-between mb-3">
+        <div className="lg:col-span-7 p-4 sm:p-8 flex flex-col justify-center bg-[#f0fdf4]">
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
             <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#14532d]">
               <Gift className="w-3.5 h-3.5 text-[#b91c1c]" />
               Live Card Preview
             </span>
-            <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#14532d] bg-[#dcfce7] border border-[#15803d] px-2.5 py-0.5 rounded-full">
+            <span className="inline-flex items-center gap-1 text-[11px] sm:text-xs font-semibold text-[#14532d] bg-[#dcfce7] border border-[#15803d] px-2.5 py-0.5 rounded-full">
               {copied ? <Copy className="w-3 h-3" /> : null}
-              1200 x 800 Print-Ready PNG
+              1200 x 800 PNG
             </span>
           </div>
 
@@ -425,7 +430,7 @@ export default function HolidayCardGenerator() {
             <canvas
               ref={canvasRef}
               className="w-full h-auto block"
-              aria-label={`Christmas greeting card preview saying ${greeting.phrase}`}
+              aria-label={`Happy Holidays greeting card preview saying ${greeting.phrase}`}
             />
           </div>
         </div>

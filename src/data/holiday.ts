@@ -14,7 +14,7 @@ export interface HolidayGiftPackage {
   impact: string;
   badge: string;
   accent: "crimson" | "evergreen" | "gold";
-  symbol: "gift" | "snowflake" | "tree" | "bell";
+  symbol: "gift" | "snowflake" | "bell" | "heart";
 }
 
 export interface HolidayWish {
@@ -37,12 +37,12 @@ export interface HolidayConfig {
 
 export const DEFAULT_HOLIDAY_CONFIG: HolidayConfig = {
   enabled: true,
-  badge: "Christmas Season of Giving",
-  heading: "Give the Less Privileged a Good Christmas",
+  badge: "Happy Holidays · Season of Giving",
+  heading: "Happy Holidays: Share Joy With Those in Need",
   subheading:
-    "Join our Christmas outreach across Atlanta & Kenya—delivering hot festive meals, warm blankets, and children's gifts.",
-  countdownLabel: "until Christmas Day",
-  targetDate: "2026-12-25T00:00:00",
+    "Join our holiday outreach across Atlanta & Kenya—delivering warm festive meals, winter blankets, and gifts to underserved families.",
+  countdownLabel: "left in the Holiday Giving Season",
+  targetDate: "2026-12-31T23:59:59",
   showSnowfall: true,
 };
 
@@ -51,52 +51,52 @@ export const HOLIDAY_GREETINGS: HolidayGreeting[] = [
     id: "en",
     language: "English",
     flag: "🇺🇸",
-    phrase: "Merry Christmas & Warm Blessings",
-    subtitle: "From our global family to yours—peace, hope, and Christmas joy across every border.",
+    phrase: "Happy Holidays & Warm Blessings",
+    subtitle: "From our global family to yours—peace, hope, and holiday joy across every border.",
   },
   {
     id: "sw",
     language: "Kiswahili",
     flag: "🇰🇪",
-    phrase: "Krismasi Njema na Heri",
-    subtitle: "Tunakutakia amani, upendo, na baraka tele katika msimu huu wa Krismasi.",
+    phrase: "Likizo Njema na Baraka Tele",
+    subtitle: "Tunakutakia amani, upendo, na furaha katika msimu huu wa sikukuu.",
   },
   {
     id: "es",
     language: "Español",
     flag: "🇪🇸",
-    phrase: "¡Feliz Navidad y Próspero Año!",
-    subtitle: "Compartiendo esperanza, mesa y solidaridad navideña más allá de cada frontera.",
+    phrase: "¡Felices Fiestas y Próspero Año!",
+    subtitle: "Compartiendo esperanza, mesa y solidaridad más allá de cada frontera.",
   },
   {
     id: "fr",
     language: "Français",
     flag: "🇫🇷",
-    phrase: "Joyeux Noël et Vœux de Paix",
-    subtitle: "Unis dans la compassion et la chaleur humaine en cette saison de Noël.",
+    phrase: "Joyeuses Fêtes et Vœux de Paix",
+    subtitle: "Unis dans la compassion et la chaleur humaine en cette saison festive.",
   },
   {
     id: "pt",
     language: "Português",
     flag: "🇵🇹",
-    phrase: "Feliz Natal e Ano Novo",
-    subtitle: "Levando esperança, acolhimento e partilha às famílias nesta época natalina.",
+    phrase: "Boas Festas e Feliz Ano Novo",
+    subtitle: "Levando esperança, acolhimento e partilha às famílias nesta temporada.",
   },
 ];
 
 export const HOLIDAY_GIFT_PACKAGES: HolidayGiftPackage[] = [
   {
-    id: "christmas-family-feast",
-    title: "Christmas Family Feast",
+    id: "holiday-family-feast",
+    title: "Holiday Family Feast",
     amount: 25,
     region: "Kenya & US Shelters",
-    impact: "Provides a hot, joyful Christmas meal basket for a family of four.",
+    impact: "Provides a hot, nourishing holiday meal basket for a family of four.",
     badge: "Most Gifted",
     accent: "crimson",
     symbol: "gift",
   },
   {
-    id: "christmas-warmth-pack",
+    id: "holiday-warmth-pack",
     title: "Winter Warmth & Care Pack",
     amount: 50,
     region: "Atlanta & Murang'a",
@@ -106,21 +106,21 @@ export const HOLIDAY_GIFT_PACKAGES: HolidayGiftPackage[] = [
     symbol: "snowflake",
   },
   {
-    id: "child-christmas-kit",
-    title: "Child's Christmas Joy Kit",
+    id: "child-holiday-kit",
+    title: "Child's Holiday Joy Kit",
     amount: 100,
     region: "East Africa Schools",
-    impact: "Festive clothes, a wrapped Christmas gift, storybooks, and school supplies.",
+    impact: "Festive clothes, a wrapped gift, storybooks, and school supplies.",
     badge: "Child's Joy",
     accent: "gold",
-    symbol: "tree",
+    symbol: "heart",
   },
   {
-    id: "community-christmas-table",
-    title: "Village Christmas Celebration",
+    id: "community-holiday-table",
+    title: "Community Holiday Celebration",
     amount: 250,
     region: "Cross-Border Hubs",
-    impact: "Hosts an entire children's home or neighborhood shelter Christmas celebration.",
+    impact: "Hosts an entire children's home or neighborhood shelter holiday celebration.",
     badge: "Community Impact",
     accent: "crimson",
     symbol: "bell",
@@ -133,7 +133,7 @@ export const STARTER_HOLIDAY_WISHES: HolidayWish[] = [
     author: "Dr. Grace Wanjiku",
     location: "Nairobi, Kenya",
     message:
-      "Merry Christmas to all the volunteers bringing warm festive meals to the children at Koimbi & Murang'a!",
+      "Happy Holidays to all the volunteers bringing warm festive meals to the children at Koimbi & Murang'a!",
     createdAt: "Dec 2026",
   },
   {
@@ -141,7 +141,7 @@ export const STARTER_HOLIDAY_WISHES: HolidayWish[] = [
     author: "Marcus & Elena T.",
     location: "Atlanta, GA",
     message:
-      "Grateful to sponsor two Christmas Family Feasts this season. May every home feel warmth and dignity.",
+      "Grateful to sponsor two Holiday Family Feasts this season. May every home feel warmth and dignity.",
     createdAt: "Dec 2026",
   },
   {
@@ -149,7 +149,7 @@ export const STARTER_HOLIDAY_WISHES: HolidayWish[] = [
     author: "Pastor Samuel O.",
     location: "Eldoret, Kenya",
     message:
-      "Thank you Cross-Borders partners for standing with underserved families every December and all year long.",
+      "Thank you Cross-Borders partners for standing with underserved families every holiday season and all year long.",
     createdAt: "Dec 2026",
   },
 ];
@@ -166,17 +166,17 @@ export interface HolidayCardTheme {
 
 export const HOLIDAY_CARD_THEMES: HolidayCardTheme[] = [
   {
-    id: "christmas-evergreen",
-    name: "Christmas Evergreen",
+    id: "holiday-evergreen",
+    name: "Evergreen",
     bgStart: "#14532d",
     bgEnd: "#14532d",
     accent: "#FFD13B",
     secondaryAccent: "#b91c1c",
-    badgeText: "MERRY CHRISTMAS",
+    badgeText: "HAPPY HOLIDAYS",
   },
   {
-    id: "crimson-hearth",
-    name: "Christmas Red",
+    id: "holiday-crimson",
+    name: "Festive Red",
     bgStart: "#991b1b",
     bgEnd: "#991b1b",
     accent: "#FFD13B",
@@ -184,12 +184,12 @@ export const HOLIDAY_CARD_THEMES: HolidayCardTheme[] = [
     badgeText: "SEASON OF JOY",
   },
   {
-    id: "silent-night-pine",
-    name: "Holly Green",
-    bgStart: "#166534",
-    bgEnd: "#166534",
+    id: "holiday-navy",
+    name: "Midnight",
+    bgStart: "#032B45",
+    bgEnd: "#032B45",
     accent: "#FFD13B",
-    secondaryAccent: "#b91c1c",
+    secondaryAccent: "#15803d",
     badgeText: "PEACE & HOPE",
   },
 ];
@@ -197,5 +197,5 @@ export const HOLIDAY_CARD_THEMES: HolidayCardTheme[] = [
 export const STORAGE_KEYS = {
   WISHES: "cboi_holiday_wishes_v1",
   CONFIG_CACHE: "cboi_holiday_config_cache_v1",
-  POPUP_DISMISSED: "cboi_christmas_popup_dismissed_v2",
+  POPUP_DISMISSED: "cboi_holiday_popup_dismissed_v1",
 };

@@ -251,15 +251,15 @@ export default function PaymentForm({
                 required
               >
                 <option value="General donation">General donation</option>
-                <option value="Christmas Family Feast">Christmas Family Feast</option>
-                <option value="Winter Warmth & Care Pack">Winter Warmth &amp; Care Pack</option>
-                <option value="Child's Christmas Joy Kit">Child&rsquo;s Christmas Joy Kit</option>
-                <option value="Village Christmas Celebration">Village Christmas Celebration</option>
-                <option value="Christmas Joy Outreach">Christmas Joy Outreach</option>
                 <option value="Food Support Program">Food Support Program</option>
                 <option value="Education Support">Education Support</option>
                 <option value="Healthcare Outreach">Healthcare Outreach</option>
                 <option value="Economic Empowerment">Economic Empowerment</option>
+                <option value="Happy Holidays Outreach">Happy Holidays Outreach</option>
+                <option value="Holiday Family Feast">Holiday Family Feast</option>
+                <option value="Winter Warmth & Care Pack">Winter Warmth &amp; Care Pack</option>
+                <option value="Child's Holiday Joy Kit">Child&rsquo;s Holiday Joy Kit</option>
+                <option value="Community Holiday Celebration">Community Holiday Celebration</option>
               </select>
             </div>
           </div>
@@ -280,8 +280,8 @@ export default function PaymentForm({
                 required
               />
             </div>
-            <div className="grid grid-cols-3 gap-4">
-              <div className="col-span-1 relative">
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
+              <div className="col-span-2 sm:col-span-1 relative">
                 <input
                   type="text"
                   name="city"
@@ -357,7 +357,7 @@ export default function PaymentForm({
         <button
           type="submit"
           disabled={isProcessing || !stripe}
-          className="w-full py-3.5 px-4 bg-[#b91c1c] hover:bg-[#991b1b] text-white rounded-lg font-bold text-base transition-colors flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed"
+          className="w-full py-3.5 px-4 bg-[#032B45] hover:bg-[#053D61] text-white rounded-lg font-bold text-base transition-colors flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed"
         >
           {isProcessing ? (
             <>

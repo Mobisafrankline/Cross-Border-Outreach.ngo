@@ -9,7 +9,6 @@ import {
   MapPin,
   Send,
   Snowflake,
-  TreePine,
 } from "lucide-react";
 import {
   HOLIDAY_GIFT_PACKAGES,
@@ -19,12 +18,10 @@ import {
 } from "../../data/holiday";
 import { HollySprig } from "./ChristmasDecor";
 
-function computeChristmasCountdown() {
+function computeHolidayCountdown() {
   const now = new Date();
-  const year =
-    now.getMonth() === 11 && now.getDate() > 25 ? now.getFullYear() + 1 : now.getFullYear();
-  const christmasTarget = new Date(year, 11, 25, 0, 0, 0);
-  const diff = Math.max(0, christmasTarget.getTime() - now.getTime());
+  const target = new Date(now.getFullYear(), 11, 31, 23, 59, 59);
+  const diff = Math.max(0, target.getTime() - now.getTime());
 
   const days = Math.floor(diff / (1000 * 60 * 60 * 24));
   const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
@@ -36,26 +33,26 @@ function computeChristmasCountdown() {
     hours,
     minutes,
     seconds,
-    isChristmasDay: now.getMonth() === 11 && now.getDate() === 25,
+    isSeasonEnded: diff === 0,
   };
 }
 
 export function HolidayCountdown() {
-  const [timeLeft, setTimeLeft] = useState(computeChristmasCountdown);
+  const [timeLeft, setTimeLeft] = useState(computeHolidayCountdown);
 
   useEffect(() => {
     const id = window.setInterval(() => {
-      setTimeLeft(computeChristmasCountdown());
+      setTimeLeft(computeHolidayCountdown());
     }, 1000);
     return () => window.clearInterval(id);
   }, []);
 
-  if (timeLeft.isChristmasDay) {
+  if (timeLeft.isSeasonEnded) {
     return (
-      <div className="inline-flex items-center gap-2.5 px-5 py-2.5 rounded-2xl bg-[#b91c1c] border border-[#F5B800] text-white">
-        <TreePine className="w-5 h-5 text-[#FFD13B]" />
+      <div className="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-2xl bg-[#b91c1c] border border-[#F5B800] text-white">
+        <Gift className="w-5 h-5 text-[#FFD13B]" />
         <span className="font-heading font-extrabold text-sm sm:text-base">
-          Merry Christmas! Spreading Love &amp; Hope Today
+          Happy Holidays! Spreading Love &amp; Hope Across Borders
         </span>
       </div>
     );
@@ -69,21 +66,21 @@ export function HolidayCountdown() {
   ];
 
   return (
-    <div className="inline-flex flex-wrap items-center gap-3 px-4 py-2.5 rounded-2xl bg-[#0c3b20] border border-[#166534]">
-      <div className="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-[#FFD13B]">
+    <div className="inline-flex flex-wrap items-center justify-center gap-2.5 sm:gap-3 px-3.5 sm:px-4 py-2.5 rounded-2xl bg-[#0c3b20] border border-[#166534] max-w-full">
+      <div className="flex items-center gap-1.5 text-[11px] sm:text-xs font-extrabold uppercase tracking-wider text-[#FFD13B]">
         <Clock className="w-3.5 h-3.5" />
-        <span>Christmas Countdown</span>
+        <span>Holiday Season Ends In</span>
       </div>
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-1.5 sm:gap-2">
         {units.map((u) => (
           <div
             key={u.label}
-            className="min-w-[44px] text-center px-2 py-1 rounded-lg bg-[#b91c1c] border border-[#991b1b]"
+            className="min-w-[40px] sm:min-w-[46px] text-center px-2 py-1 rounded-lg bg-[#b91c1c] border border-[#991b1b]"
           >
-            <div className="font-heading text-base font-extrabold text-white leading-tight tabular-nums">
+            <div className="font-heading text-sm sm:text-base font-extrabold text-white leading-tight tabular-nums">
               {u.value}
             </div>
-            <div className="text-[10px] font-semibold uppercase text-[#FFD13B]">
+            <div className="text-[9px] sm:text-[10px] font-semibold uppercase text-[#FFD13B]">
               {u.label}
             </div>
           </div>
@@ -96,13 +93,13 @@ export function HolidayCountdown() {
 const GIFT_ICONS = {
   gift: Gift,
   snowflake: Snowflake,
-  tree: TreePine,
   bell: Bell,
+  heart: Heart,
 };
 
 export function HolidayGiftSelector() {
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
       {HOLIDAY_GIFT_PACKAGES.map((pkg) => {
         const Icon = GIFT_ICONS[pkg.symbol];
         const isCrimson = pkg.accent === "crimson";
@@ -110,7 +107,7 @@ export function HolidayGiftSelector() {
         return (
           <div
             key={pkg.id}
-            className="bg-white rounded-2xl p-6 shadow-md border border-slate-200 border-t-4 flex flex-col justify-between hover:-translate-y-1 hover:shadow-lg transition-all"
+            className="bg-white rounded-2xl p-5 sm:p-6 shadow-md border border-slate-200 border-t-4 flex flex-col justify-between hover:-translate-y-1 hover:shadow-lg transition-all"
             style={{
               borderTopColor: isCrimson ? "#b91c1c" : isGold ? "#F5B800" : "#15803d",
             }}
@@ -213,17 +210,17 @@ export function HolidayWishWall({ compact = false }: { compact?: boolean }) {
   const visibleWishes = compact ? wishes.slice(0, 3) : wishes.slice(0, 6);
 
   return (
-    <div className="bg-white rounded-3xl p-6 sm:p-8 shadow-md border-2 border-[#b91c1c]">
-      <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
+    <div className="bg-white rounded-3xl p-5 sm:p-8 shadow-md border-2 border-[#b91c1c]">
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
         <div className="flex items-center gap-3">
-          <HollySprig className="w-9 h-9 shrink-0" />
+          <HollySprig className="w-8 h-8 sm:w-9 sm:h-9 shrink-0" />
           <div>
             <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-[#b91c1c]">
               <Heart className="w-3.5 h-3.5 fill-[#b91c1c]" />
-              Christmas Wall of Warmth
+              Holiday Wall of Warmth
             </span>
-            <h3 className="font-heading text-2xl font-extrabold text-[#14532d]">
-              Leave a Christmas Blessing
+            <h3 className="font-heading text-xl sm:text-2xl font-extrabold text-[#14532d]">
+              Leave a Holiday Blessing
             </h3>
           </div>
         </div>
@@ -232,8 +229,8 @@ export function HolidayWishWall({ compact = false }: { compact?: boolean }) {
         </span>
       </div>
 
-      {/* Wish Submission Form */}
-      <form onSubmit={handleSubmit} className="grid grid-cols-1 sm:grid-cols-12 gap-3 mb-6">
+      {/* Responsive Wish Submission Form */}
+      <form onSubmit={handleSubmit} className="grid grid-cols-1 md:grid-cols-12 gap-3 mb-6">
         <input
           type="text"
           required
@@ -241,7 +238,7 @@ export function HolidayWishWall({ compact = false }: { compact?: boolean }) {
           value={author}
           onChange={(e) => setAuthor(e.target.value)}
           placeholder="Your Name *"
-          className="sm:col-span-4 px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#14532d]"
+          className="md:col-span-4 px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#14532d]"
         />
         <input
           type="text"
@@ -249,7 +246,7 @@ export function HolidayWishWall({ compact = false }: { compact?: boolean }) {
           value={location}
           onChange={(e) => setLocation(e.target.value)}
           placeholder="City / Country (optional)"
-          className="sm:col-span-3 px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#14532d]"
+          className="md:col-span-3 px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#14532d]"
         />
         <input
           type="text"
@@ -257,22 +254,22 @@ export function HolidayWishWall({ compact = false }: { compact?: boolean }) {
           maxLength={140}
           value={message}
           onChange={(e) => setMessage(e.target.value)}
-          placeholder="Write a warm Christmas message for children & families..."
-          className="sm:col-span-5 px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#14532d]"
+          placeholder="Write a warm Happy Holidays message..."
+          className="md:col-span-5 px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#14532d]"
         />
-        <div className="sm:col-span-12 flex items-center justify-between gap-3">
+        <div className="md:col-span-12 flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-3">
           {justPosted ? (
             <span className="text-xs font-bold text-[#15803d]">
-              Your Christmas blessing was pinned to the wall!
+              Your holiday blessing was pinned to the wall!
             </span>
           ) : (
             <span className="text-xs text-slate-500">
-              Encourages volunteers &amp; children in Atlanta and East Africa.
+              Encourages volunteers &amp; families in Atlanta and East Africa.
             </span>
           )}
           <button
             type="submit"
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#b91c1c] hover:bg-[#991b1b] text-white font-bold text-sm transition-colors"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#b91c1c] hover:bg-[#991b1b] text-white font-bold text-sm transition-colors"
           >
             <Send className="w-3.5 h-3.5" />
             Post Blessing

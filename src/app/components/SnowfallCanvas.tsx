@@ -19,7 +19,7 @@ interface Particle {
 }
 
 /**
- * Lightweight animated Christmas snowfall + crisp 6-branch white snow crystals (solid snow, no glowing bokeh).
+ * Lightweight animated snowfall + crisp 6-branch white snow crystals (solid snow, no glowing bokeh).
  * Pauses automatically when offscreen, tab-hidden, or under prefers-reduced-motion.
  */
 export default function SnowfallCanvas({
