@@ -1,6 +1,7 @@
 import { Link } from "react-router";
 import { Mail, Phone, Heart, ArrowRight } from "lucide-react";
 import NewsletterSignup from "./NewsletterSignup";
+import { FestiveBrandLogo } from "./FestiveLogo";
 
 // Social Icons SVGs to ensure perfect rendering across all versions
 const FacebookIcon = () => (
@@ -83,30 +84,16 @@ export default function Footer() {
         {/* Main Footer Content */}
         <div className="max-w-7xl mx-auto px-6 pb-16">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-12 lg:gap-8">
-            
+
             {/* Brand Column */}
             <div className="lg:col-span-4">
-              <Link to="/" className="flex items-center gap-3 mb-6 group inline-flex">
-                <div className="bg-white p-2 rounded-lg transition-transform duration-300">
-                  <img
-                    src="/logo.png"
-                    alt="Cross-borders Outreach Logo"
-                    className="w-12 h-12 object-contain"
-                  />
-                </div>
-                <div>
-                  <div className="font-extrabold text-white text-xl tracking-tight leading-none">
-                    The Cross Borders
-                  </div>
-                  <div className="text-[11px] font-bold text-slate-300 tracking-widest uppercase mt-1">
-                    Outreach International
-                  </div>
-                </div>
+              <Link to="/" className="mb-6 inline-flex">
+                <FestiveBrandLogo variant="footer" />
               </Link>
               <p className="text-slate-300 leading-relaxed mb-8 pr-4">
                 Transforming lives across borders through compassion, dedication, and sustainable community impact. We believe in empowering communities for a brighter, self-reliant future.
               </p>
-              
+
               {/* Social Media Grid */}
               <div className="flex flex-wrap gap-3">
                 {socialLinks.map((social) => (
@@ -130,8 +117,8 @@ export default function Footer() {
               <ul className="space-y-4">
                 {quickLinks.map((link) => (
                   <li key={link.label}>
-                    <Link 
-                      to={link.href} 
+                    <Link
+                      to={link.href}
                       className="text-slate-300 hover:text-white transition-colors duration-200 flex items-center gap-2 group font-semibold"
                     >
                       <span className="w-1.5 h-1.5 rounded-full bg-transparent group-hover:bg-gold-400 transition-colors" />
@@ -148,8 +135,8 @@ export default function Footer() {
               <ul className="space-y-4">
                 {programs.map((prog) => (
                   <li key={prog.label}>
-                    <Link 
-                      to={prog.href} 
+                    <Link
+                      to={prog.href}
                       className="text-slate-300 hover:text-white transition-colors duration-200 flex items-center gap-2 group font-semibold"
                     >
                       <span className="w-1.5 h-1.5 rounded-full bg-transparent group-hover:bg-[#F5B800] transition-colors" />
@@ -165,8 +152,8 @@ export default function Footer() {
               <h3 className="text-gold-400 font-bold tracking-wider uppercase text-sm mb-6">Contact Us</h3>
               <ul className="space-y-5">
                 <li>
-                  <a 
-                    href="tel:+14049806138" 
+                  <a
+                    href="tel:+14049806138"
                     className="flex items-start gap-3 text-slate-300 hover:text-white transition-colors duration-200 group"
                   >
                     <div className="w-10 h-10 rounded bg-white/10 flex items-center justify-center shrink-0 group-hover:bg-[#032B45] transition-colors">
@@ -179,8 +166,8 @@ export default function Footer() {
                   </a>
                 </li>
                 <li>
-                  <a 
-                    href="mailto:info@cross-bordersoutreach.ngo" 
+                  <a
+                    href="mailto:info@cross-bordersoutreach.ngo"
                     className="flex items-start gap-3 text-slate-300 hover:text-white transition-colors duration-200 group"
                   >
                     <div className="w-10 h-10 rounded bg-white/10 flex items-center justify-center shrink-0 group-hover:bg-[#032B45] transition-colors">

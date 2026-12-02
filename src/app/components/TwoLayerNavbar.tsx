@@ -29,6 +29,7 @@ import {
 import { motion, AnimatePresence } from "motion/react";
 import { Link, useLocation } from "react-router";
 import { DesktopLanguageSelector, MobileLanguageSelector } from "./GoogleTranslate";
+import { FestiveBrandLogo, FestiveLogoMark } from "./FestiveLogo";
 
 export default function TwoLayerNavbar() {
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
@@ -307,18 +308,8 @@ export default function TwoLayerNavbar() {
         >
           <div className="flex items-center justify-between h-14">
             {/* Logo + Org Name (top bar) */}
-            <Link to="/" className="flex items-center gap-1.5 sm:gap-2.5 group flex-shrink-0 min-w-0 pr-1">
-              <div className="w-6 h-6 sm:w-8 sm:h-8 flex items-center justify-center group-hover:scale-105 transition-transform duration-200 shrink-0">
-                <img
-                  src="/logo.png"
-                  alt="Crossborders Outreach Logo"
-                  className="w-full h-full object-contain"
-                />
-              </div>
-              <div className="text-navy-900 truncate">
-                <div className="font-extrabold text-[12px] sm:text-[15px] leading-tight tracking-tight truncate">The Cross Borders</div>
-                <div className="text-[9px] sm:text-[11px] text-slate-500 font-bold tracking-widest uppercase leading-none mt-0.5">Outreach International</div>
-              </div>
+            <Link to="/" className="flex items-center group flex-shrink-0 min-w-0 pr-1">
+              <FestiveBrandLogo variant="navbar" />
             </Link>
 
             {/* Utility links + actions (right side) */}
@@ -516,8 +507,8 @@ export default function TwoLayerNavbar() {
             >
               <div className="p-4 border-b border-gray-200 bg-offwhite">
                 <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <img src="/logo.png" alt="Logo" className="w-8 h-8 object-contain" />
+                  <div className="flex items-center gap-2.5">
+                    <FestiveLogoMark size="sm" alt="Logo" />
                     <span className="text-navy-900 font-extrabold text-lg">Menu</span>
                   </div>
                   <button

@@ -6,6 +6,7 @@ import {
   Globe, Shield, ArrowRight, ArrowLeft, Sparkles,
 } from "lucide-react";
 import { signUp, createDonor } from "../../../lib/supabase";
+import { FestiveLogoMark } from "../../components/FestiveLogo";
 
 /* ─── password strength ─────────────────────────────────── */
 function getStrength(pw: string) {
@@ -219,7 +220,12 @@ export default function DonorRegister() {
           {/* logo */}
           <div style={{ position: "relative", zIndex: 2 }}>
             <div style={{ marginBottom: 44 }}>
-              <img src="/logo.png" alt="Cross-borders Outreach International" style={{ height: 72, objectFit: "contain", filter: "drop-shadow(0 4px 16px rgba(0,0,0,0.3))" }} />
+              <FestiveLogoMark
+                size="lg"
+                dark
+                alt="Cross-borders Outreach International"
+                imgStyle={{ height: 72, objectFit: "contain", filter: "drop-shadow(0 4px 16px rgba(0,0,0,0.3))" }}
+              />
             </div>
 
             <h2 style={{ fontSize: 34, fontWeight: 800, lineHeight: 1.2, marginBottom: 16 }}>

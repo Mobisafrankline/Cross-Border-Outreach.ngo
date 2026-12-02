@@ -226,3 +226,91 @@
     font-family: 'Inter', -apple-system, sans-serif;
   }
 }
+
+/* ── Google-Doodle Style Christmas Logo Animations ───────────────────────── */
+@keyframes xmas-twinkle-a {
+  0%, 100% {
+    opacity: 1;
+    filter: brightness(1.18) drop-shadow(0 0 4px currentColor);
+  }
+  50% {
+    opacity: 0.45;
+    filter: brightness(0.85);
+  }
+}
+
+@keyframes xmas-twinkle-b {
+  0%, 100% {
+    opacity: 0.5;
+    filter: brightness(0.88);
+  }
+  50% {
+    opacity: 1;
+    filter: brightness(1.22) drop-shadow(0 0 5px currentColor);
+  }
+}
+
+@keyframes xmas-twinkle-c {
+  0%, 100% {
+    opacity: 0.95;
+    filter: brightness(1.1) drop-shadow(0 0 3px currentColor);
+  }
+  35% {
+    opacity: 0.42;
+    filter: brightness(0.82);
+  }
+  70% {
+    opacity: 1;
+    filter: brightness(1.25) drop-shadow(0 0 5px currentColor);
+  }
+}
+
+@keyframes xmas-ornament-sway {
+  0%, 100% {
+    transform: rotate(-4deg);
+  }
+  50% {
+    transform: rotate(4deg);
+  }
+}
+
+@keyframes xmas-snow-sparkle {
+  0%, 100% {
+    transform: scale(0.92) rotate(0deg);
+    opacity: 0.82;
+  }
+  50% {
+    transform: scale(1.08) rotate(12deg);
+    opacity: 1;
+  }
+}
+
+.xmas-bulb-a {
+  animation: xmas-twinkle-a 1.9s ease-in-out infinite;
+}
+.xmas-bulb-b {
+  animation: xmas-twinkle-b 2.2s ease-in-out infinite;
+}
+.xmas-bulb-c {
+  animation: xmas-twinkle-c 2.6s ease-in-out infinite;
+}
+.xmas-sway {
+  transform-box: fill-box;
+  transform-origin: top center;
+  animation: xmas-ornament-sway 3.2s ease-in-out infinite;
+}
+.xmas-sparkle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: xmas-snow-sparkle 3.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xmas-bulb-a,
+  .xmas-bulb-b,
+  .xmas-bulb-c,
+  .xmas-sway,
+  .xmas-sparkle {
+    animation: none !important;
+  }
+}

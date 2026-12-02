@@ -7,6 +7,7 @@ import {
   TrendingUp, Users, Database, Activity, Fingerprint
 } from "lucide-react";
 import { signIn, signUp, createDonor, registerAdmin, supabase } from "../../lib/supabase";
+import { FestiveLogoMark } from "../components/FestiveLogo";
 import "../../styles/portal.css";
 
 /* ─── Helpers ────────────────────────────────────────────────── */
@@ -272,7 +273,14 @@ export default function AuthPortal() {
 
       {/* Mobile top banner */}
       <div className="auth-mobile-banner">
-        <img src="/logo.png" alt="Logo" style={{height:40,objectFit:"contain",filter:"brightness(10)"}} />
+        <FestiveLogoMark
+          size="sm"
+          dark
+          invertImage
+          alt="Logo"
+          className="w-10 h-10"
+          imgStyle={{ height: 40, objectFit: "contain" }}
+        />
         <div>
           <div style={{color:"#fff",fontWeight:700,fontSize:15}}>Cross-Borders Outreach</div>
           <div style={{color:"rgba(255,255,255,.6)",fontSize:12}}>
@@ -305,7 +313,12 @@ export default function AuthPortal() {
           {/* Logo & Header */}
           <div style={{position:"relative",zIndex:2}}>
             <div style={{display:"flex",alignItems:"flex-start",justifyContent:"space-between",marginBottom:44}}>
-              <img src="/logo.png" alt="Cross-Borders Outreach" style={{height:72,objectFit:"contain",filter:"drop-shadow(0 4px 16px rgba(0,0,0,.3))"}} />
+              <FestiveLogoMark
+                size="lg"
+                dark
+                alt="Cross-Borders Outreach"
+                imgStyle={{ height: 72, objectFit: "contain", filter: "drop-shadow(0 4px 16px rgba(0,0,0,.3))" }}
+              />
               {portalType==="admin" && (
                 <div style={{display:"inline-flex",alignItems:"center",gap:6,padding:"6px 14px",borderRadius:999,background:"rgba(245,184,0,.15)",border:"1px solid rgba(245,184,0,.3)",color:"#F5B800",fontSize:11,fontWeight:700,letterSpacing:"0.5px",textTransform:"uppercase"}}>
                   <div style={{width:6,height:6,borderRadius:"50%",background:"#F5B800",boxShadow:"0 0 8px rgba(245,184,0,0.5)",animation:"portal-pulse 2s infinite"}}/>

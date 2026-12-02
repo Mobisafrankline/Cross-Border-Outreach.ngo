@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useNavigate, Link } from "react-router";
 import { Mail, Lock, Eye, EyeOff, AlertCircle, Shield, ArrowLeft, Globe, Activity, Database, Users, Fingerprint } from "lucide-react";
 import { signIn } from "../../../lib/supabase";
+import { FestiveLogoMark } from "../../components/FestiveLogo";
 
 const ADMIN_FEATURES = [
   { icon: Users,    text: "Manage donor accounts & records" },
@@ -224,7 +225,12 @@ export default function AdminLogin() {
           {/* Logo + badge */}
           <div style={{ position: "relative", zIndex: 2 }}>
             <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", marginBottom: 52 }}>
-              <img src="/logo.png" alt="Cross-borders Outreach International" style={{ height: 72, objectFit: "contain", filter: "drop-shadow(0 4px 24px rgba(0,0,0,0.5))" }} />
+              <FestiveLogoMark
+                size="lg"
+                dark
+                alt="Cross-borders Outreach International"
+                imgStyle={{ height: 72, objectFit: "contain", filter: "drop-shadow(0 4px 24px rgba(0,0,0,0.5))" }}
+              />
               <div className="al-badge">
                 <div className="al-status-dot" />
                 Admin Access

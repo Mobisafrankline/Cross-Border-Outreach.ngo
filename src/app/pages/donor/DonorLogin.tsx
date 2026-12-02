@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useNavigate, Link } from "react-router";
 import { Mail, Lock, Eye, EyeOff, AlertCircle, UserPlus, ArrowLeft, Heart, Globe, TrendingUp, Users, LogIn } from "lucide-react";
 import { signIn } from "../../../lib/supabase";
+import { FestiveLogoMark } from "../../components/FestiveLogo";
 
 const HIGHLIGHTS = [
   { icon: Heart,      text: "Track every donation you make",     stat: "100%" },
@@ -234,7 +235,12 @@ export default function DonorLogin() {
           {/* Content */}
           <div style={{ position: "relative", zIndex: 2 }}>
             <div style={{ marginBottom: 48 }}>
-              <img src="/logo.png" alt="Cross-borders Outreach International" style={{ height: 72, objectFit: "contain", filter: "drop-shadow(0 4px 24px rgba(0,0,0,0.5))" }} />
+              <FestiveLogoMark
+                size="lg"
+                dark
+                alt="Cross-borders Outreach International"
+                imgStyle={{ height: 72, objectFit: "contain", filter: "drop-shadow(0 4px 24px rgba(0,0,0,0.5))" }}
+              />
             </div>
 
             <h2 style={{ fontSize: 36, fontWeight: 800, lineHeight: 1.15, marginBottom: 16, fontFamily: "'Playfair Display', Georgia, serif" }}>
