@@ -7,6 +7,7 @@ import { ImageWithFallback } from "../components/figma/ImageWithFallback";
 import NewsletterSignup from "../components/NewsletterSignup";
 import HolidayShowcase from "../components/HolidayShowcase";
 import HolidayPopup from "../components/HolidayPopup";
+import UpcomingProjectsShowcase from "../components/UpcomingProjectsShowcase";
 import { supabase, DEFAULT_IMPACT_STATISTICS, ImpactStatistics } from "../../lib/supabase";
 import { galleryImages, events } from "../../data/content";
 import { useTranslation } from "react-i18next";
@@ -473,58 +474,173 @@ export default function Home() {
       </section>
 
       {/* ── OUTREACH REGIONS ── */}
-      <section className="bg-white py-16 border-b-2 border-slate-100">
+      <section className="bg-white py-20 border-b-2 border-slate-100">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-10">
-            <div className="text-xs font-bold uppercase tracking-widest text-[#F5B800] mb-2">Where We Operate</div>
-            <h2 className="text-3xl font-extrabold text-[#032B45]">Our Outreach Regions</h2>
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-12">
+            <div>
+              <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-sky-50 border border-sky-200 text-xs font-extrabold uppercase tracking-widest text-[#032B45] mb-3">
+                <Globe2 className="w-3.5 h-3.5 text-[#F5B800]" />
+                <span>Where We Operate</span>
+              </div>
+              <h2 className="text-3xl sm:text-4xl font-extrabold text-[#032B45] leading-tight">
+                Two Continents, One Humanitarian Mission
+              </h2>
+              <p className="text-slate-600 text-sm sm:text-base mt-2 max-w-2xl">
+                Delivering hands-on food relief, education, healthcare, and community resilience from
+                Atlanta, Georgia to rural and urban communities across Kenya &amp; East Africa.
+              </p>
+            </div>
+            <a
+              href="#upcoming-projects"
+              className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-[#032B45] hover:text-[#D6A100] transition-colors shrink-0"
+            >
+              <span>See 2027 Regional Expansion</span>
+              <ArrowRight className="w-4 h-4" />
+            </a>
           </div>
-          <div className="grid md:grid-cols-2 gap-8">
-            {/* USA */}
-            <Link to="/outreach/usa" className="group relative rounded-3xl overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-500 hover:-translate-y-1 block">
-              <div className="h-72 w-full">
+
+          <div className="grid lg:grid-cols-2 gap-8">
+            {/* USA Card */}
+            <div className="group relative rounded-3xl overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-500 border-2 border-slate-100 hover:border-[#F5B800] bg-[#032B45] flex flex-col">
+              <div className="relative h-64 sm:h-72 w-full overflow-hidden">
                 <img
                   src={outreach1}
                   alt="USA Outreach"
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
                 />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#032B45] via-[#032B45]/45 to-transparent" />
+                <div className="absolute top-5 left-5 right-5 flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/95 text-[#032B45] text-xs font-extrabold shadow">
+                    <span className="text-base leading-none">🇺🇸</span>
+                    <span>United States</span>
+                  </span>
+                  <span className="px-3 py-1 rounded-full bg-[#F5B800] text-[#032B45] text-[10px] font-extrabold uppercase tracking-wider shadow">
+                    Atlanta &amp; US Cities
+                  </span>
+                </div>
               </div>
-              <div className="absolute inset-0 bg-gradient-to-t from-[#032B45]/90 via-[#032B45]/40 to-transparent" />
-              <div className="absolute top-5 left-5">
-                <span className="text-3xl">🇺🇸</span>
-              </div>
-              <div className="absolute bottom-0 left-0 right-0 p-7">
-                <div className="text-[#F5B800] text-xs font-bold uppercase tracking-widest mb-1">United States</div>
-                <h3 className="text-2xl font-extrabold text-white mb-2">USA Outreach</h3>
-                <p className="text-sky-100 text-sm mb-4 leading-relaxed">Serving immigrant families and underserved communities across Atlanta and beyond.</p>
-                <span className="inline-flex items-center gap-1 text-xs font-bold text-white bg-[#F5B800]/20 border border-[#F5B800]/40 px-4 py-2 rounded-full group-hover:bg-[#F5B800] group-hover:text-[#032B45] transition-colors">
-                  Explore USA Programs <ArrowRight className="w-3 h-3" />
-                </span>
-              </div>
-            </Link>
 
-            {/* East Africa */}
-            <Link to="/outreach/east-africa" className="group relative rounded-3xl overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-500 hover:-translate-y-1 block">
-              <div className="h-72 w-full">
+              <div className="p-6 sm:p-8 flex flex-col flex-1 text-white">
+                <h3 className="text-2xl sm:text-3xl font-extrabold text-white mb-2">
+                  USA Outreach
+                </h3>
+                <p className="text-sky-100 text-sm mb-6 leading-relaxed">
+                  Serving immigrant families, faith-based hubs, and underserved neighborhoods across
+                  Atlanta and Georgia with food baskets, back-to-school drives, and family support.
+                </p>
+
+                {/* Verified USA Stats Strip */}
+                <div className="grid grid-cols-3 gap-3 mb-6">
+                  <div className="rounded-2xl bg-white/10 border border-white/15 p-3 text-center">
+                    <div className="text-lg sm:text-xl font-black text-[#FFD13B]">14,000+</div>
+                    <div className="text-[10px] font-bold uppercase tracking-wider text-sky-100 mt-0.5">
+                      People Served
+                    </div>
+                  </div>
+                  <div className="rounded-2xl bg-white/10 border border-white/15 p-3 text-center">
+                    <div className="text-lg sm:text-xl font-black text-[#FFD13B]">12+</div>
+                    <div className="text-[10px] font-bold uppercase tracking-wider text-sky-100 mt-0.5">
+                      Partner Orgs
+                    </div>
+                  </div>
+                  <div className="rounded-2xl bg-white/10 border border-white/15 p-3 text-center">
+                    <div className="text-lg sm:text-xl font-black text-[#FFD13B]">3+</div>
+                    <div className="text-[10px] font-bold uppercase tracking-wider text-sky-100 mt-0.5">
+                      US Cities
+                    </div>
+                  </div>
+                </div>
+
+                {/* Action Links */}
+                <div className="mt-auto flex flex-wrap items-center gap-3">
+                  <Link
+                    to="/outreach/usa"
+                    className="inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-[#032B45] bg-[#F5B800] hover:bg-[#FFD13B] px-5 py-3 rounded-full transition-colors shadow"
+                  >
+                    <span>Explore USA Programs</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </Link>
+                  <Link
+                    to="/donate?cause=general"
+                    className="inline-flex items-center gap-1.5 text-xs font-bold text-white bg-white/10 hover:bg-white/20 border border-white/25 px-4 py-3 rounded-full transition-colors"
+                  >
+                    <Heart className="w-3.5 h-3.5 text-[#FFD13B]" />
+                    <span>Support USA Outreach</span>
+                  </Link>
+                </div>
+              </div>
+            </div>
+
+            {/* East Africa Card */}
+            <div className="group relative rounded-3xl overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-500 border-2 border-slate-100 hover:border-[#F5B800] bg-[#14532d] flex flex-col">
+              <div className="relative h-64 sm:h-72 w-full overflow-hidden">
                 <img
                   src={outreach4}
                   alt="East Africa Outreach"
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
                 />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#14532d] via-[#14532d]/45 to-transparent" />
+                <div className="absolute top-5 left-5 right-5 flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/95 text-[#14532d] text-xs font-extrabold shadow">
+                    <span className="text-base leading-none">🇰🇪</span>
+                    <span>East Africa</span>
+                  </span>
+                  <span className="px-3 py-1 rounded-full bg-[#F5B800] text-[#032B45] text-[10px] font-extrabold uppercase tracking-wider shadow">
+                    Nairobi &amp; Murang'a
+                  </span>
+                </div>
               </div>
-              <div className="absolute inset-0 bg-gradient-to-t from-[#166534]/90 via-[#166534]/40 to-transparent" />
-              <div className="absolute top-5 left-5">
-                <span className="text-3xl">🌍</span>
+
+              <div className="p-6 sm:p-8 flex flex-col flex-1 text-white">
+                <h3 className="text-2xl sm:text-3xl font-extrabold text-white mb-2">
+                  East Africa Outreach
+                </h3>
+                <p className="text-green-100 text-sm mb-6 leading-relaxed">
+                  Partnering with rescue centres and children's homes across Kenya and beyond—bringing
+                  food relief, scholarships, medical outreach, and climate resilience.
+                </p>
+
+                {/* Verified East Africa Stats Strip */}
+                <div className="grid grid-cols-3 gap-3 mb-6">
+                  <div className="rounded-2xl bg-white/10 border border-white/15 p-3 text-center">
+                    <div className="text-lg sm:text-xl font-black text-[#FFD13B]">1,500+</div>
+                    <div className="text-[10px] font-bold uppercase tracking-wider text-green-100 mt-0.5">
+                      Kids Reached
+                    </div>
+                  </div>
+                  <div className="rounded-2xl bg-white/10 border border-white/15 p-3 text-center">
+                    <div className="text-lg sm:text-xl font-black text-[#FFD13B]">3+</div>
+                    <div className="text-[10px] font-bold uppercase tracking-wider text-green-100 mt-0.5">
+                      Children's Homes
+                    </div>
+                  </div>
+                  <div className="rounded-2xl bg-white/10 border border-white/15 p-3 text-center">
+                    <div className="text-lg sm:text-xl font-black text-[#FFD13B]">Q1 2027</div>
+                    <div className="text-[10px] font-bold uppercase tracking-wider text-green-100 mt-0.5">
+                      Mobile Clinic
+                    </div>
+                  </div>
+                </div>
+
+                {/* Action Links */}
+                <div className="mt-auto flex flex-wrap items-center gap-3">
+                  <Link
+                    to="/outreach/east-africa"
+                    className="inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-[#032B45] bg-[#F5B800] hover:bg-[#FFD13B] px-5 py-3 rounded-full transition-colors shadow"
+                  >
+                    <span>Explore East Africa</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </Link>
+                  <Link
+                    to="/donate?project=2027-mji-wa-huruma-nairobi"
+                    className="inline-flex items-center gap-1.5 text-xs font-bold text-white bg-white/10 hover:bg-white/20 border border-white/25 px-4 py-3 rounded-full transition-colors"
+                  >
+                    <Heart className="w-3.5 h-3.5 text-[#FFD13B]" />
+                    <span>Support Mji wa Huruma</span>
+                  </Link>
+                </div>
               </div>
-              <div className="absolute bottom-0 left-0 right-0 p-7">
-                <div className="text-[#F5B800] text-xs font-bold uppercase tracking-widest mb-1">East Africa</div>
-                <h3 className="text-2xl font-extrabold text-white mb-2">East Africa Outreach</h3>
-                <p className="text-green-100 text-sm mb-4 leading-relaxed">From Kenya to beyond — education, food, healthcare and climate resilience for vulnerable communities.</p>
-                <span className="inline-flex items-center gap-1 text-xs font-bold text-white bg-[#F5B800]/20 border border-[#F5B800]/40 px-4 py-2 rounded-full group-hover:bg-[#F5B800] group-hover:text-[#032B45] transition-colors">
-                  Explore East Africa Programs <ArrowRight className="w-3 h-3" />
-                </span>
-              </div>
-            </Link>
+            </div>
           </div>
         </div>
       </section>
@@ -577,6 +693,9 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      {/* ── UPCOMING 2027 PROJECTS SEEKING DONATIONS ── */}
+      <UpcomingProjectsShowcase />
 
       {/* ── CTA BANNER ── */}
       <section className="home-cta-banner">
@@ -679,11 +798,11 @@ export default function Home() {
                         </Link>
                         {!isPast && (
                           <Link
-                            to={`${eventLink}?register=1`}
+                            to={event.donateLink || `${eventLink}?register=1`}
                             onClick={(e) => e.stopPropagation()}
-                            className="inline-flex items-center justify-center gap-1 px-4 py-2 bg-[#F5B800] text-white text-xs font-bold uppercase tracking-widest rounded-full hover:bg-[#032B45] transition-colors shadow-sm flex-1"
+                            className="inline-flex items-center justify-center gap-1 px-4 py-2 bg-[#F5B800] text-[#032B45] text-xs font-bold uppercase tracking-widest rounded-full hover:bg-[#032B45] hover:text-white transition-colors shadow-sm flex-1"
                           >
-                            Register
+                            {event.donateLink ? "Support" : "Register"}
                           </Link>
                         )}
                       </div>

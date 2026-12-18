@@ -45,6 +45,7 @@ import AdminJobs from "./pages/admin/AdminJobs";
 import AdminApplications from "./pages/admin/AdminApplications";
 import AdminEvents from "./pages/admin/AdminEvents";
 import AdminPopupSettings from "./pages/admin/AdminPopupSettings";
+import AdminUpcomingProjects from "./pages/admin/AdminUpcomingProjects";
 
 // Donor Pages
 import DonorLayout from "./components/portal/DonorLayout";
@@ -118,6 +119,7 @@ export const router = createBrowserRouter([
           { path: "jobs", Component: AdminJobs },
           { path: "applications", Component: AdminApplications },
           { path: "popup-settings", Component: AdminPopupSettings },
+          { path: "upcoming-projects", Component: AdminUpcomingProjects },
 
           { path: "profile", Component: ProfileSettings },
         ],

@@ -30,6 +30,13 @@ import { Elements } from "@stripe/react-stripe-js";
 import { getStripe, isStripeConfigured } from "../../lib/stripe";
 import PaymentForm from "../components/PaymentForm";
 import { HOLIDAY_GIFT_PACKAGES } from "../../data/holiday";
+import {
+  DEFAULT_UPCOMING_PROJECTS,
+  UPCOMING_PROJECT_YEAR,
+  UpcomingProject,
+  fetchUpcomingProjects,
+  getUpcomingProjectById,
+} from "../../data/upcomingProjects";
 
 type PaymentMethod = "card" | "bank" | "crypto";
 
@@ -110,16 +117,36 @@ export default function Donate() {
   const [selectedGiftSlug, setSelectedGiftSlug] = useState<string | null>(() =>
     searchParams.get("gift")
   );
+  const [selectedProjectId, setSelectedProjectId] = useState<string | null>(() =>
+    searchParams.get("project")
+  );
+  const [upcomingProjects, setUpcomingProjects] = useState<UpcomingProject[]>(
+    DEFAULT_UPCOMING_PROJECTS
+  );
   const [copiedField, setCopiedField] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    fetchUpcomingProjects(false).then((list) => {
+      if (active) setUpcomingProjects(list);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     const amountParam = searchParams.get("amount");
     const giftParam = searchParams.get("gift");
     const causeParam = searchParams.get("cause");
+    const projectParam = searchParams.get("project");
 
     setSelectedGiftSlug(giftParam);
+    setSelectedProjectId(projectParam);
 
-    if (giftParam) {
+    if (projectParam && getUpcomingProjectById(projectParam, upcomingProjects)) {
+      setSelectedCauseId("upcoming-2027");
+    } else if (giftParam) {
       setSelectedCauseId("holidays");
     } else if (causeParam && OUTREACH_CAUSES.some((c) => c.id === causeParam)) {
       setSelectedCauseId(causeParam);
@@ -131,7 +158,7 @@ export default function Donate() {
         setCustomAmount(String(parsed));
       }
     }
-  }, [searchParams]);
+  }, [searchParams, upcomingProjects]);
 
   const activeCause = useMemo(
     () => OUTREACH_CAUSES.find((c) => c.id === selectedCauseId) || OUTREACH_CAUSES[0],
@@ -143,16 +170,23 @@ export default function Donate() {
     [selectedGiftSlug]
   );
 
+  const activeUpcomingProject = useMemo(
+    () => getUpcomingProjectById(selectedProjectId, upcomingProjects),
+    [selectedProjectId, upcomingProjects]
+  );
+
   const dedicationTitle = useMemo(() => {
+    if (activeUpcomingProject) return activeUpcomingProject.title;
     if (activeHolidayGift) return activeHolidayGift.title;
     if (selectedGiftSlug) return formatGiftSlug(selectedGiftSlug);
     if (selectedCauseId !== "general") return activeCause.title;
     return null;
-  }, [activeHolidayGift, selectedGiftSlug, selectedCauseId, activeCause]);
+  }, [activeUpcomingProject, activeHolidayGift, selectedGiftSlug, selectedCauseId, activeCause]);
 
   const currentAmount = Math.max(0, Number(customAmount) || 0);
 
   const dynamicImpact = useMemo(() => {
+    if (activeUpcomingProject) return activeUpcomingProject.impactMilestone;
     if (activeHolidayGift) return activeHolidayGift.impact;
     if (selectedCauseId !== "general") return activeCause.summary;
     if (currentAmount < 25) return "Every dollar helps provide urgent meals and critical shelter support.";
@@ -162,26 +196,45 @@ export default function Donate() {
     if (currentAmount < 500) return "Funds vocational training to break the cycle of poverty.";
     if (currentAmount < 1000) return "Provides a family microloan to launch a sustainable business.";
     return "Your generosity funds large-scale cross-border community programs.";
-  }, [activeHolidayGift, selectedCauseId, activeCause, currentAmount]);
+  }, [activeUpcomingProject, activeHolidayGift, selectedCauseId, activeCause, currentAmount]);
 
   const handleSelectCause = (causeId: string) => {
     setSelectedCauseId(causeId);
+    setSelectedProjectId(null);
+    const next = new URLSearchParams(searchParams);
+    next.delete("project");
     if (causeId !== "holidays") {
       setSelectedGiftSlug(null);
-      const next = new URLSearchParams(searchParams);
       next.delete("gift");
-      if (causeId === "general") next.delete("cause");
-      else next.set("cause", causeId);
-      setSearchParams(next, { replace: true });
     }
+    if (causeId === "general") next.delete("cause");
+    else next.set("cause", causeId);
+    setSearchParams(next, { replace: true });
+  };
+
+  const handleSelectUpcomingProject = (projectId: string) => {
+    const project = getUpcomingProjectById(projectId, upcomingProjects);
+    setSelectedProjectId(projectId);
+    setSelectedGiftSlug(null);
+    setSelectedCauseId("upcoming-2027");
+    if (project && !searchParams.get("amount")) {
+      setCustomAmount(String(project.suggestedAmount));
+    }
+    const next = new URLSearchParams(searchParams);
+    next.delete("gift");
+    next.delete("cause");
+    next.set("project", projectId);
+    setSearchParams(next, { replace: true });
   };
 
   const handleResetDesignation = () => {
     setSelectedCauseId("general");
     setSelectedGiftSlug(null);
+    setSelectedProjectId(null);
     const next = new URLSearchParams(searchParams);
     next.delete("gift");
     next.delete("cause");
+    next.delete("project");
     setSearchParams(next, { replace: true });
   };
 
@@ -196,10 +249,11 @@ export default function Donate() {
   };
 
   const defaultProgramForForm = useMemo(() => {
+    if (activeUpcomingProject) return activeUpcomingProject.programValue;
     if (activeHolidayGift) return activeHolidayGift.title;
     if (selectedGiftSlug) return "Happy Holidays Outreach";
     return activeCause.programValue;
-  }, [activeHolidayGift, selectedGiftSlug, activeCause]);
+  }, [activeUpcomingProject, activeHolidayGift, selectedGiftSlug, activeCause]);
 
   return (
     <div className="min-h-screen bg-[#f8fafc] font-source-serif">
@@ -264,10 +318,16 @@ export default function Donate() {
                 {dedicationTitle && (
                   <div className="mb-5 flex items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-[#fffbeb] border border-[#F5B800] text-[#032B45]">
                     <div className="flex items-center gap-3 min-w-0">
-                      <Gift className="w-5 h-5 text-[#b91c1c] shrink-0" />
+                      {activeUpcomingProject ? (
+                        <Calendar className="w-5 h-5 text-[#032B45] shrink-0" />
+                      ) : (
+                        <Gift className="w-5 h-5 text-[#b91c1c] shrink-0" />
+                      )}
                       <div className="text-xs sm:text-sm leading-snug min-w-0">
                         <span className="font-extrabold uppercase tracking-wider text-[10px] text-[#92400e] block">
-                          Selected Cause
+                          {activeUpcomingProject
+                            ? `${UPCOMING_PROJECT_YEAR} Project · ${activeUpcomingProject.targetLaunch}`
+                            : "Selected Cause"}
                         </span>
                         <span className="font-bold text-[#032B45] truncate block">
                           {dedicationTitle}
@@ -422,7 +482,7 @@ export default function Donate() {
                     Direct Your Contribution
                   </h2>
                 </div>
-                {(selectedCauseId !== "general" || selectedGiftSlug) && (
+                {(selectedCauseId !== "general" || selectedGiftSlug || selectedProjectId) && (
                   <button
                     type="button"
                     onClick={handleResetDesignation}
@@ -436,7 +496,7 @@ export default function Donate() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {OUTREACH_CAUSES.map((cause) => {
                   const Icon = cause.icon;
-                  const isSelected = selectedCauseId === cause.id;
+                  const isSelected = !selectedProjectId && selectedCauseId === cause.id;
                   return (
                     <button
                       key={cause.id}
@@ -469,6 +529,66 @@ export default function Donate() {
                     </button>
                   );
                 })}
+              </div>
+
+              {/* Upcoming Next-Year (2027) Projects Seeking Funding */}
+              <div className="mt-7 pt-6 border-t border-slate-200">
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+                  <div>
+                    <span className="text-[10px] font-extrabold uppercase tracking-widest text-[#053D61] block">
+                      {UPCOMING_PROJECT_YEAR} Forward Fund
+                    </span>
+                    <h3 className="text-base sm:text-lg font-black text-[#032B45] font-playfair">
+                      Fund an Upcoming {UPCOMING_PROJECT_YEAR} Project
+                    </h3>
+                  </div>
+                  <span className="px-2.5 py-1 rounded-full bg-[#032B45] text-[#FFD13B] text-[10px] font-extrabold uppercase tracking-wider">
+                    Next Year Launch
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-1 gap-3">
+                  {upcomingProjects.map((project) => {
+                    const isSelected = selectedProjectId === project.id;
+                    const percent = Math.min(
+                      100,
+                      Math.round((project.raisedAmount / project.goalAmount) * 100)
+                    );
+                    return (
+                      <button
+                        key={project.id}
+                        type="button"
+                        onClick={() => handleSelectUpcomingProject(project.id)}
+                        className={`text-left p-4 rounded-2xl border-2 transition-colors ${
+                          isSelected
+                            ? "bg-[#fffbeb] border-[#F5B800]"
+                            : "bg-slate-50/70 border-slate-200 hover:border-[#032B45] hover:bg-white"
+                        }`}
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                          <span
+                            className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider ${
+                              isSelected
+                                ? "bg-[#032B45] text-[#FFD13B]"
+                                : "bg-white text-[#032B45] border border-slate-200"
+                            }`}
+                          >
+                            <Calendar className="w-3 h-3" />
+                            {project.targetLaunch} · {project.countryFlag} {project.region}
+                          </span>
+                          <span className="text-[11px] font-extrabold text-[#032B45]">
+                            ${project.raisedAmount.toLocaleString()} / $
+                            {project.goalAmount.toLocaleString()} ({percent}%)
+                          </span>
+                        </div>
+                        <div className="font-bold text-[#032B45] text-sm">{project.title}</div>
+                        <p className="text-xs text-slate-600 mt-1 leading-relaxed">
+                          {project.summary}
+                        </p>
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
             </div>
 

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
-import { Edit, Trash2, Plus, Calendar, Loader2, AlertCircle } from "lucide-react";
+import { Edit, Trash2, Plus, Calendar, Loader2, AlertCircle, Sparkles } from "lucide-react";
 import { supabase } from "../../../lib/supabase";
 
 interface EventItem {
@@ -10,6 +10,8 @@ interface EventItem {
   created_at: string;
   event_date: string;
   event_location: string;
+  event_capacity?: number;
+  event_registered?: number;
 }
 
 export default function AdminEvents() {
@@ -22,7 +24,7 @@ export default function AdminEvents() {
     try {
       const { data, error } = await supabase
         .from("articles")
-        .select("id, title, status, created_at, event_date, event_location")
+        .select("id, title, status, created_at, event_date, event_location, event_capacity, event_registered")
         .eq("type", "events")
         .order("event_date", { ascending: false });
 
@@ -61,12 +63,20 @@ export default function AdminEvents() {
               <h1 className="text-3xl font-bold text-navy-900 font-playfair">Manage Events</h1>
               <p className="text-slate-500 font-medium mt-1">View, edit, or delete upcoming and past events.</p>
             </div>
-            <Link
-              to="/admin/events/new"
-              className="px-6 py-2 bg-[#F5B800] hover:bg-[#032B45] text-white rounded-xl font-bold transition-colors flex items-center justify-center gap-2"
-            >
-              <Plus className="w-5 h-5" /> Add Event
-            </Link>
+            <div className="flex flex-wrap items-center gap-3">
+              <Link
+                to="/admin/upcoming-projects"
+                className="px-4 py-2 bg-[#032B45] hover:bg-[#053D61] text-white rounded-xl font-bold transition-colors flex items-center justify-center gap-2 text-sm"
+              >
+                <Sparkles className="w-4 h-4 text-[#F5B800]" /> 2027 Projects &amp; Funding
+              </Link>
+              <Link
+                to="/admin/events/new"
+                className="px-6 py-2 bg-[#F5B800] hover:bg-[#032B45] text-white rounded-xl font-bold transition-colors flex items-center justify-center gap-2"
+              >
+                <Plus className="w-5 h-5" /> Add Event
+              </Link>
+            </div>
           </div>
         </div>
       </div>
@@ -99,6 +109,7 @@ export default function AdminEvents() {
                       <th className="px-6 py-4">Title</th>
                       <th className="px-6 py-4">Event Date</th>
                       <th className="px-6 py-4">Location</th>
+                      <th className="px-6 py-4">Registered / Cap</th>
                       <th className="px-6 py-4">Status</th>
                       <th className="px-6 py-4 text-right">Actions</th>
                     </tr>
@@ -114,6 +125,10 @@ export default function AdminEvents() {
                         </td>
                         <td className="px-6 py-4 text-sm text-slate-600">
                           {item.event_location || "TBD"}
+                        </td>
+                        <td className="px-6 py-4 text-sm font-bold text-navy-900">
+                          {(item.event_registered ?? 0).toLocaleString()}
+                          {item.event_capacity ? ` / ${item.event_capacity.toLocaleString()}` : ""}
                         </td>
                         <td className="px-6 py-4">
                           <span className={`px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider ${

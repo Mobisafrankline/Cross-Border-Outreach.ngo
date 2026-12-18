@@ -21,6 +21,7 @@ import {
   Newspaper,
   UserCog,
   MessageSquare,
+  Sparkles,
 } from "lucide-react";
 import { useAuth } from "../../../lib/AuthContext";
 import { supabase, signOut } from "../../../lib/supabase";
@@ -43,8 +44,9 @@ const navGroups = [
       { label: "Content Manager", href: "/admin/content",        icon: Newspaper       },
       { label: "New Article",     href: "/admin/blog/new",       icon: PenTool         },
       { label: "Events",          href: "/admin/events",         icon: Calendar        },
-      { label: "Gallery",         href: "/admin/gallery",        icon: Image           },
-      { label: "Popup Message",   href: "/admin/popup-settings", icon: MessageSquare   },
+      { label: "Gallery",         href: "/admin/gallery",           icon: Image           },
+      { label: "2027 Projects",   href: "/admin/upcoming-projects", icon: Sparkles        },
+      { label: "Popup Message",   href: "/admin/popup-settings",    icon: MessageSquare   },
     ],
   },
 ];
@@ -59,6 +61,7 @@ const CRUMB_MAP: Record<string, string> = {
   "/admin/content":         "Content Manager",
   "/admin/events":           "Events",
   "/admin/gallery":          "Gallery",
+  "/admin/upcoming-projects": "2027 Projects",
   "/admin/popup-settings":   "Popup Message",
   "/admin/profile":          "Profile Settings",
 };

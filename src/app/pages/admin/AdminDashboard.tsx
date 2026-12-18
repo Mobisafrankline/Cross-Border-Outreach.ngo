@@ -264,13 +264,27 @@ export default function AdminDashboard() {
                 Here's what's happening with Cross-Borders Outreach today.
               </p>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <button
                 onClick={() => { setEditForm(impactStats); setStatsModalOpen(true); }}
                 className="flex items-center gap-2 px-5 py-2.5 bg-[#F5B800] hover:bg-amber-500 text-navy-950 font-bold rounded-xl text-sm transition-all shadow-md"
               >
                 <Edit3 className="w-4 h-4" /> Update Statistics
               </button>
+              <Link
+                to="/admin/upcoming-projects"
+                className="flex items-center gap-2 px-4 py-2.5 text-white rounded-xl font-semibold text-sm transition-all hover:bg-white/20"
+                style={{background:"rgba(255,255,255,.1)",backdropFilter:"blur(8px)",border:"1px solid rgba(255,255,255,.15)"}}
+              >
+                <Sparkles className="w-4 h-4 text-[#F5B800]"/> 2027 Projects
+              </Link>
+              <Link
+                to="/admin/events/new"
+                className="flex items-center gap-2 px-4 py-2.5 text-white rounded-xl font-semibold text-sm transition-all hover:bg-white/20"
+                style={{background:"rgba(255,255,255,.1)",backdropFilter:"blur(8px)",border:"1px solid rgba(255,255,255,.15)"}}
+              >
+                <Calendar className="w-4 h-4 text-[#F5B800]"/> Add Event
+              </Link>
               <button onClick={loadData} className="flex items-center gap-2 px-4 py-2.5 text-white rounded-xl font-semibold text-sm transition-all"
                 style={{background:"rgba(255,255,255,.1)",backdropFilter:"blur(8px)",border:"1px solid rgba(255,255,255,.15)"}}>
                 <RefreshCw className="w-4 h-4"/> Refresh

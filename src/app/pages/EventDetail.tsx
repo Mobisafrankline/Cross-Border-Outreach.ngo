@@ -29,6 +29,9 @@ interface EventItem {
   organizer: string;
   contactEmail: string;
   contactPhone: string;
+  donateLink?: string;
+  videos?: { title: string; driveId: string }[];
+  videoEmbed?: string;
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -51,7 +54,30 @@ function fromSupabase(row: any): EventItem {
     organizer: row.organizer ?? "Cross-borders Outreach international",
     contactEmail: row.contact_email ?? "",
     contactPhone: row.contact_phone ?? "",
+    videoEmbed: row.video_embed ?? "",
   };
+}
+
+function extractSafeVideoSrc(embedHtml?: string): string | null {
+  if (!embedHtml) return null;
+  const trimmed = embedHtml.trim();
+  const srcMatch = trimmed.match(/src=["']([^"']+)["']/i);
+  const candidate = srcMatch ? srcMatch[1] : trimmed;
+  try {
+    const parsed = new URL(candidate);
+    if (parsed.protocol !== "https:") return null;
+    const allowedHosts = [
+      "www.youtube.com",
+      "youtube.com",
+      "www.youtube-nocookie.com",
+      "player.vimeo.com",
+      "drive.google.com",
+      "iframe.videodelivery.net",
+    ];
+    return allowedHosts.includes(parsed.hostname) ? parsed.toString() : null;
+  } catch {
+    return null;
+  }
 }
 
 export default function EventDetail() {
@@ -110,6 +136,8 @@ export default function EventDetail() {
           organizer: found.organizer,
           contactEmail: found.contactEmail,
           contactPhone: found.contactPhone,
+          donateLink: (found as any).donateLink,
+          videos: (found as any).videos,
         });
       } else {
         setNotFound(true);
@@ -179,9 +207,12 @@ export default function EventDetail() {
               <Share2 className="w-5 h-5" />
             </button>
             {isUpcoming && (
-              <button className="px-6 py-2 bg-[#F5B800] text-white rounded-xl font-bold text-sm shadow-lg shadow-[#F5B800]/20 hover:bg-[#032B45] transition-all">
-                Register Now
-              </button>
+              <Link
+                to={event.donateLink || "/donate"}
+                className="px-6 py-2 bg-[#F5B800] text-[#032B45] rounded-xl font-bold text-sm shadow-lg shadow-[#F5B800]/20 hover:bg-[#032B45] hover:text-white transition-all"
+              >
+                {event.donateLink ? "Support This Outreach" : "Register Now"}
+              </Link>
             )}
           </div>
         </div>
@@ -243,6 +274,66 @@ export default function EventDetail() {
                   )}
                 </div>
               </div>
+
+              {/* Event Videos (when present, e.g. Mji wa Huruma Google Drive videos) */}
+              {event.videos && event.videos.length > 0 && (
+                <div className="mt-14 pt-12 border-t border-slate-100">
+                  <h3 className="text-2xl md:text-3xl font-black text-navy-900 mb-6 flex items-center gap-3 font-playfair">
+                    <Sparkles className="w-7 h-7 text-[#F5B800]" /> Outreach Videos
+                  </h3>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    {event.videos.map((vid) => (
+                      <div
+                        key={vid.driveId}
+                        className="rounded-2xl overflow-hidden border border-slate-200 bg-slate-900 shadow-md"
+                      >
+                        <div className="aspect-video w-full">
+                          <iframe
+                            src={`https://drive.google.com/file/d/${vid.driveId}/preview`}
+                            title={vid.title}
+                            className="w-full h-full border-0"
+                            allow="autoplay; fullscreen"
+                            allowFullScreen
+                          />
+                        </div>
+                        <div className="px-4 py-3 bg-white flex items-center justify-between gap-2">
+                          <span className="text-sm font-bold text-navy-900 truncate">{vid.title}</span>
+                          <a
+                            href={`https://drive.google.com/file/d/${vid.driveId}/view`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-xs font-extrabold text-[#032B45] hover:text-[#D6A100] inline-flex items-center gap-1 shrink-0"
+                          >
+                            Open <ExternalLink className="w-3.5 h-3.5" />
+                          </a>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Custom video_embed from Supabase AdminContentEditor */}
+              {(() => {
+                const safeVideoSrc = extractSafeVideoSrc(event.videoEmbed);
+                if (!safeVideoSrc) return null;
+                return (
+                  <div className="mt-12 pt-10 border-t border-slate-100">
+                    <h3 className="text-2xl font-black text-navy-900 mb-5 flex items-center gap-3 font-playfair">
+                      <Sparkles className="w-7 h-7 text-[#F5B800]" /> Event Video
+                    </h3>
+                    <div className="aspect-video w-full rounded-2xl overflow-hidden border border-slate-200 shadow-md bg-slate-900">
+                      <iframe
+                        src={safeVideoSrc}
+                        title={`${event.title} video`}
+                        className="w-full h-full border-0"
+                        allow="autoplay; fullscreen"
+                        allowFullScreen
+                      />
+                    </div>
+                  </div>
+                );
+              })()}
 
               {/* Impact Highlights */}
               <div className="mt-16 pt-16 border-t border-slate-100">
@@ -317,9 +408,12 @@ export default function EventDetail() {
                 </div>
 
                 {isUpcoming ? (
-                  <button className="w-full py-5 bg-[#F5B800] text-white rounded-3xl font-black text-lg shadow-xl shadow-[#F5B800]/30 hover:bg-[#032B45] hover:-translate-y-1 transition-all active:scale-95 flex items-center justify-center gap-3">
-                    Register Now <ExternalLink className="w-5 h-5" />
-                  </button>
+                  <Link
+                    to={event.donateLink || "/donate"}
+                    className="w-full py-5 bg-[#F5B800] text-[#032B45] rounded-3xl font-black text-lg shadow-xl shadow-[#F5B800]/30 hover:bg-[#032B45] hover:text-white hover:-translate-y-1 transition-all active:scale-95 flex items-center justify-center gap-3"
+                  >
+                    {event.donateLink ? "Support Mji wa Huruma" : "Register Now"} <ExternalLink className="w-5 h-5" />
+                  </Link>
                 ) : (
                   <div className="w-full py-5 bg-slate-100 text-slate-400 rounded-3xl font-black text-lg flex items-center justify-center gap-3 cursor-not-allowed grayscale">
                     <CheckCircle className="w-5 h-5" /> Event Completed

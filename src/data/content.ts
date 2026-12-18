@@ -14,6 +14,7 @@ import Outreach5 from "../assets/outreach5.jpeg";
 import Img3 from "../assets/3.jpeg";
 import Img4 from "../assets/4.jpeg";
 import Img5 from "../assets/5.jpeg";
+import MjiWaHurumaImg from "../assets/mji-wa-huruma.jpg";
 
 
 // Reports Data
@@ -474,6 +475,51 @@ export const events = [
     organizer: "Cross-borders Outreach international",
     contactEmail: "info@cross-bordersoutreach.org",
     contactPhone: "+254 700 000 000"
+  },
+  {
+    id: 8,
+    title: "Help Us Support Mji wa Huruma in Nairobi, Kenya",
+    description: "Join Crossborders Outreach International in supporting Mji wa Huruma ('City of Mercy') in Nairobi — providing food, school fees, uniforms, clothing, bedding, and basic healthcare for vulnerable children, struggling families, and the elderly.",
+    longDescription: `Together, we make room at the table. We invite friends, partners, churches, businesses, and supporters to join Crossborders Outreach International in uplifting <strong>Mji wa Huruma ("City of Mercy")</strong>, a community initiative in Nairobi, Kenya, caring for the less privileged — including vulnerable children, struggling families, and the elderly who lack access to basic needs.
+
+<strong>How Your Support Will Help</strong>
+• Food and essential supplies for families in need
+• School fees, uniforms, and learning materials for children
+• Clothing, bedding, and basic healthcare assistance
+• Strengthening and expanding programs at Mji wa Huruma so more lives can be reached
+
+<strong>How You Can Give</strong>
+1. <strong>Financial Donation:</strong> $25 sponsors a Holiday Family Feast (meal basket for a family of four), $50 provides Winter Care, and $100 brings Child's Joy — or give any custom amount toward Mji wa Huruma.
+2. <strong>In-Kind Donations:</strong> Food, clothing, shoes, books, hygiene products, and other essentials (we can help arrange shipping or local purchase).
+3. <strong>Monthly Giving:</strong> Steady recurring gifts provide reliable year-round support.
+4. <strong>Volunteering &amp; Partnership:</strong> Give time, skills, or connect us with churches, businesses, and fellow supporters.
+5. <strong>Share This Appeal:</strong> Forward this initiative to friends and networks who care about compassionate impact.
+
+Every contribution is used for its intended purpose with full transparency, regular updates, reports, and photos. For partnership inquiries or a copy of the full proposal, please contact <strong>Stanley Kamau</strong>, Executive Director &amp; Head of Operations, at +1 (404) 980-6138 or skamau@crossbordersoutreach.org.`,
+    date: "January 15, 2027",
+    time: "Season Appeal & Outreach Launch",
+    location: "Mji wa Huruma (City of Mercy)",
+    address: "Nairobi, Kenya",
+    category: "Outreach & Appeal",
+    status: "upcoming",
+    ticketPrice: "Open Appeal",
+    capacity: 250,
+    registered: 0,
+    image: MjiWaHurumaImg,
+    organizer: "Crossborders Outreach International · Stanley Kamau",
+    contactEmail: "skamau@crossbordersoutreach.org",
+    contactPhone: "+1 (404) 980-6138",
+    donateLink: "/donate?project=2027-mji-wa-huruma-nairobi",
+    videos: [
+      {
+        title: "Mji wa Huruma Outreach Video",
+        driveId: "1W6nsdnPPFX-WZ5orRTQ2yevzEsB88IZ8",
+      },
+      {
+        title: "Mji wa Huruma · Crossborders Outreach Highlights",
+        driveId: "1qJahK1xbFwzZ22IIkFIgBCcAAW9qxSjT",
+      },
+    ],
   }
 ];
 

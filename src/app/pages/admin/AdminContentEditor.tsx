@@ -28,6 +28,7 @@ export default function AdminContentEditor() {
   const [eventLocation, setEventLocation] = useState("");
   const [eventAddress, setEventAddress] = useState("");
   const [eventCapacity, setEventCapacity] = useState("");
+  const [eventRegistered, setEventRegistered] = useState("0");
   const [ticketPrice, setTicketPrice] = useState("Free");
   const [eventStatus, setEventStatus] = useState<"upcoming" | "past">("upcoming");
   const [organizer, setOrganizer] = useState("Cross-borders Outreach international");
@@ -83,6 +84,7 @@ export default function AdminContentEditor() {
             setEventLocation(data.event_location || "");
             setEventAddress(data.event_address || "");
             setEventCapacity(data.event_capacity ? data.event_capacity.toString() : "");
+            setEventRegistered(data.event_registered !== undefined && data.event_registered !== null ? data.event_registered.toString() : "0");
             setTicketPrice(data.ticket_price || "Free");
             setEventStatus(data.event_status as "upcoming" | "past" || "upcoming");
             setOrganizer(data.organizer || "");
@@ -151,7 +153,7 @@ export default function AdminContentEditor() {
         payload.event_location = eventLocation;
         payload.event_address = eventAddress;
         payload.event_capacity = eventCapacity ? parseInt(eventCapacity) : 0;
-        payload.event_registered = 0;
+        payload.event_registered = eventRegistered ? parseInt(eventRegistered) : 0;
         payload.ticket_price = ticketPrice || "Free";
         payload.event_status = eventStatus;
         payload.organizer = organizer;
@@ -351,9 +353,17 @@ export default function AdminContentEditor() {
                     <label className="block text-sm font-semibold text-gray-700 mb-1">
                       <Users className="w-3.5 h-3.5 inline mr-1" /> Capacity
                     </label>
-                    <input type="number" value={eventCapacity} onChange={e => setEventCapacity(e.target.value)}
+                    <input type="number" min={0} value={eventCapacity} onChange={e => setEventCapacity(e.target.value)}
                       className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#F5B800] outline-none"
                       placeholder="e.g. 100" />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-semibold text-gray-700 mb-1">
+                      <Users className="w-3.5 h-3.5 inline mr-1" /> Registered / Reached Count
+                    </label>
+                    <input type="number" min={0} value={eventRegistered} onChange={e => setEventRegistered(e.target.value)}
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#F5B800] outline-none"
+                      placeholder="0" />
                   </div>
                   <div>
                     <label className="block text-sm font-semibold text-gray-700 mb-1">

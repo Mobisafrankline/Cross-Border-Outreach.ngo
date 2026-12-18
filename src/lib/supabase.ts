@@ -541,10 +541,10 @@ export interface ImpactStatistics {
 }
 
 export const DEFAULT_IMPACT_STATISTICS: ImpactStatistics = {
-  individualsServed: 17555,
+  individualsServed: 20055,
   individualsSuffix: "+",
   individualsLabel: "Individuals Served",
-  activeVolunteers: 150,
+  activeVolunteers: 155,
   volunteersSuffix: "+",
   volunteersLabel: "Active Volunteers",
   corePrograms: 5,

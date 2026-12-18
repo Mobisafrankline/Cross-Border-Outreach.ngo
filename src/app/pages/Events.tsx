@@ -27,6 +27,7 @@ interface EventItem {
   contactPhone: string;
   source: "static" | "supabase";
   computedDate?: number;
+  donateLink?: string;
 }
 
 // ── Map Supabase row → EventItem ───────────────────────────────
@@ -268,9 +269,12 @@ export default function Events() {
                                 View Info
                               </Link>
                               {isUpcoming && (
-                                <button className="flex-1 px-4 py-4 bg-gold-500 hover:bg-gold-400 text-navy-900 font-black rounded-3xl transition-all text-[10px] uppercase tracking-widest shadow-xl shadow-gold-500/20">
-                                  Register
-                                </button>
+                                <Link
+                                  to={event.donateLink || `/events/${event.id}?register=1`}
+                                  className="flex-1 px-4 py-4 bg-gold-500 hover:bg-gold-400 text-navy-900 font-black rounded-3xl transition-all text-[10px] uppercase tracking-widest shadow-xl shadow-gold-500/20 text-center flex items-center justify-center"
+                                >
+                                  {event.donateLink ? "Support" : "Register"}
+                                </Link>
                               )}
                               {/* Past events have no registration button entirely */}
                             </div>
